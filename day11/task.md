@@ -2,24 +2,36 @@
 
 ## Part 1
 
-The input is a program with one variable, `acc`, called the accumulator.
-Set it to **2026** before the first line. Process the instructions once,
-from top to bottom, and return the value left in `acc` after the last line.
+Your input is a program for a computer with one register, the
+**accumulator** (`acc`). Set `acc` to **2026** (the item number). Run each
+line once, from top to bottom. Return the final value of `acc` (the
+location ID).
 
 ### Instructions
 
-Each line has one assignment, optionally followed by a condition. `X` is
-an integer and can be negative.
+Each line has one assignment. `X` is an integer and can be negative.
 
-| Assignment | Meaning |
+| Instruction | Meaning | Example |
+| --- | --- | --- |
+| `acc = acc + X` | Add `X` to `acc`. | If `acc` is `11`, `acc = acc + -3` gives `8`. |
+| `acc = X - acc` | Subtract `acc` **from** `X`. | If `acc` is `8`, `acc = 93 - acc` gives `85`. |
+
+### Conditions
+
+A line can end with one condition:
+
+| Condition | Run the instruction only if |
 | --- | --- |
-| `acc = acc + X` | Add X to the current value. Adding a negative X reduces it. |
-| `acc = X - acc` | Subtract the current value **from X**. For example, if `acc` is 8, `3 - acc` gives `-5`. |
+| `if acc < Y` | `acc` is less than `Y` |
+| `if acc > Y` | `acc` is greater than `Y` |
 
-Without a condition, always apply the assignment. With `if acc < Y` or
-`if acc > Y`, first compare the **old** value of `acc` with Y. If the
-comparison is false, leave `acc` unchanged and continue to the next line.
-Equality fails both comparisons.
+Check the condition with the value of `acc` **before** the line runs. If it
+is false, leave `acc` unchanged and go to the next line. If `acc` equals
+`Y`, both conditions are false.
+
+Example: if `acc` is `90`, `acc = acc + 10 if acc < 100` changes it to `100`.
+Running the same line again does nothing, because `100` is not less than
+`100`.
 
 ### Sample input
 
@@ -38,7 +50,24 @@ acc = 4769 - acc if acc < 2385
 acc = acc + -359
 ```
 
-**Sample answer:** `3545`. The first line is skipped because `2026` is not less than `460`.
+### Walkthrough
+
+| Line | `acc` before | Runs? | `acc` after |
+| --- | ---: | --- | ---: |
+| `acc = acc + 48 if acc < 460` | 2026 | no | 2026 |
+| `acc = 1538 - acc` | 2026 | yes | -488 |
+| `acc = 2109 - acc if acc > 1055` | -488 | no | -488 |
+| `acc = acc + 513` | -488 | yes | 25 |
+| `acc = acc + -8 if acc > 1554` | 25 | no | 25 |
+| `acc = 3937 - acc` | 25 | yes | 3912 |
+| `acc = 4773 - acc if acc > 2385` | 3912 | yes | 861 |
+| `acc = acc + 1 if acc > 2380` | 861 | no | 861 |
+| `acc = 4765 - acc if acc < 2382` | 861 | yes | 3904 |
+| `acc = acc + -1 if acc < 2384` | 3904 | no | 3904 |
+| `acc = 4769 - acc if acc < 2385` | 3904 | no | 3904 |
+| `acc = acc + -359` | 3904 | yes | 3545 |
+
+**Sample answer:** `3545`.
 
 ## Part 2
 

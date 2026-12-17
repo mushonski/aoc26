@@ -2,15 +2,22 @@
 
 ## Part 1
 
-A robot travels along a straight path marked with colored posts, called
-waypoints. Neighboring posts are one step apart. Your input is **a list of
-destinations, not a map of the path**. Return the total number of steps the
-robot travels while following the entire list.
+A robot moves forward along a straight line of colored posts, called
+waypoints. Neighboring waypoints are one step apart. Your input is the
+robot's **program**: one line of color letters that says which color to go
+to next. It is a list of destinations, not a map of the path.
+
+Return the **total distance** the robot travels while it runs the whole
+program.
 
 ### The path
 
-The six colors always occur in the same order. After violet comes another
-red, and the pattern repeats forever. The robot starts on red at position 0.
+The colors repeat in this fixed order forever: red, orange, yellow, green,
+blue, violet, then red again. The robot starts on a **red** waypoint.
+
+```text
+roygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbv...
+```
 
 | Color | Red | Orange | Yellow | Green | Blue | Violet |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -20,16 +27,18 @@ red, and the pattern repeats forever. The robot starts on red at position 0.
 
 ### How to follow the program
 
-Read the single line of letters from left to right. For each letter:
+Read the letters from left to right. For each letter:
 
-1. Start where the previous instruction ended. Move **forward** at least one step.
-2. Stop at the first post of the requested color. Count every step, including
-   the one that lands on that post.
-3. Add those steps to the running total. Do not return to the start.
+1. Start where the previous instruction ended. Move **forward** at least
+   one step. The robot never moves backward.
+2. Stop at the **very next** waypoint of the requested color. Count every
+   step, including the step that lands on that waypoint.
+3. Add those steps to the running total.
 
-The current post never counts as a destination. Asking for the same color
-twice means traveling six more steps the second time. Going from violet to
-red costs just one step, even though red comes first in the color list.
+The waypoint the robot is standing on never counts as the next one. So
+from red, `o` costs `1` step, but `r` costs `6` steps to reach the next red.
+Asking for the same color twice in a row always costs `6`. Going from
+violet to red costs `1`.
 
 ### Sample input
 
@@ -37,9 +46,42 @@ red costs just one step, even though red comes first in the color list.
 obbvb
 ```
 
-**Sample answer:** `16`. The robot stops at positions `1, 4, 10, 11, 16`.
-The second blue is six steps past the first. From violet at 11, the robot
-cannot go back to blue at 10, so it travels five steps to blue at 16.
+### Walkthrough
+
+The `^` marks the robot's position after each instruction.
+
+```text
+roygbvroygbvroygbvroygbv
+^                         start on red (position 0)
+
+roygbvroygbvroygbvroygbv
+ ^                        o: distance 1 to the next orange (position 1)
+
+roygbvroygbvroygbvroygbv
+    ^                     b: distance 3 to the next blue (position 4)
+
+roygbvroygbvroygbvroygbv
+          ^               b: distance 6 to the next blue (position 10)
+
+roygbvroygbvroygbvroygbv
+           ^              v: distance 1 to the next violet (position 11)
+
+roygbvroygbvroygbvroygbv
+                ^         b: distance 5 to the next blue (position 16)
+```
+
+**Sample answer:** `1 + 3 + 6 + 1 + 5 = 16`.
+
+### More examples
+
+| Program | Total distance |
+| --- | ---: |
+| `roygbv` | `11` |
+| `vbgyor` | `30` |
+| `vvvvvv` | `35` |
+
+For `roygbv`, the first `r` costs 6 because the robot already stands on red.
+Each later letter costs 1.
 
 ## Part 2
 

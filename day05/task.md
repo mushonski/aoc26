@@ -2,27 +2,29 @@
 
 ## Part 1
 
-The input lists the buttons available on a number display, separated by
-spaces. It is **not** a sequence you must execute. Start at `0` and choose
-any sequence of zero, one, two, or three presses. A button can be used
-more than once.
+A display shows a number, and it starts at `0`. Your input is one line that
+lists the **buttons** you can press, separated by spaces. It is not a
+sequence you must run.
 
-Return the **sum of all distinct numbers** you can finish on. Count a number
-only once, even if several sequences or different numbers of presses reach it.
+Find **every number you can reach with at most three button presses**
+(zero, one, two, or three presses), starting from `0`. Return the **sum of
+these numbers**. Count each distinct number only once, even if several
+press sequences reach it.
+
+You can press the same button more than once.
 
 ### Button reference
 
-Each press acts on the current display. `A` and `B` stand for numbers
-written on the button.
+`A` and `B` stand for numbers written on the button.
 
 | Button | Effect | Example |
 | --- | --- | --- |
-| `[A]` | Append the digits of A. Replace a lone zero rather than keeping it. | `[4]` takes `0` to `4`, then `4` to `44`. |
-| `[*A]` | Multiply by A. | `14` with `[*3]` becomes `42`. |
-| `[/A]` | Divide by A and round down. | `29` with `[/6]` becomes `4`. |
-| `[A->B]` | Replace every occurrence of A with B. | `202` with `[2->7]` becomes `707`. |
-| `[oct]` | Write the value in base 8, then read those digits as decimal. | `20` becomes `24`. Another press gives `30`. |
-| `[bksp]` | Remove the last digit. A one-digit value becomes `0`. | `81` becomes `8`, then `0`, then stays `0`. |
+| `[A]` | Append the digits of `A` to the display. If the display is `0`, replace it with `A`. | From `0`, `[3]` gives `3`. Pressing it again gives `33`. |
+| `[*A]` | Multiply the display by `A`. | `0` stays `0` with `[*11]`. `123` becomes `1353`. |
+| `[/A]` | Divide the display by `A` and round down. | `118` with `[/7]` becomes `16`. Again gives `2`. |
+| `[A->B]` | Replace every `A` in the displayed digits with `B`. | `101` with `[1->8]` becomes `808`. `0` with `[0->8]` becomes `8`. |
+| `[oct]` | Write the value in base 8, then read those digits as a decimal number. | `123` becomes `173`. Again gives `255`. |
+| `[bksp]` | Remove the last digit. A one-digit value becomes `0`. | `26` becomes `2`, then `0`, then stays `0`. |
 
 ### Sample input
 
@@ -30,7 +32,37 @@ written on the button.
 [9] [*9] [/2] [1->9] [oct] [bksp]
 ```
 
-**Sample answer:** `4268`, the sum of 22 distinct values.
+### Walkthrough
+
+These are all the numbers reachable in at most three presses, with one way
+to reach each:
+
+| Number | Example presses |
+| ---: | --- |
+| 0 | no presses |
+| 1 | `[9][oct][bksp]` |
+| 2 | `[9][/2][/2]` |
+| 4 | `[9][/2]` |
+| 5 | `[9][oct][/2]` |
+| 8 | `[9][*9][bksp]` |
+| 9 | `[9]` |
+| 11 | `[9][oct]` |
+| 13 | `[9][oct][oct]` |
+| 36 | `[9][/2][*9]` |
+| 40 | `[9][*9][/2]` |
+| 49 | `[9][9][/2]` |
+| 81 | `[9][*9]` |
+| 89 | `[9][*9][1->9]` |
+| 99 | `[9][9]` |
+| 119 | `[9][oct][9]` |
+| 121 | `[9][*9][oct]` |
+| 143 | `[9][9][oct]` |
+| 729 | `[9][*9][*9]` |
+| 819 | `[9][*9][9]` |
+| 891 | `[9][9][*9]` |
+| 999 | `[9][9][9]` |
+
+**Sample answer:** `4268`, the sum of these 22 distinct numbers.
 
 ## Part 2
 

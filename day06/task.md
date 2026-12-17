@@ -2,23 +2,34 @@
 
 ## Part 1
 
-The lights form a complete square grid, but you are given a list of wires
-instead of a picture. Return the **ID of the light in the middle row and
-middle column**. The ID is a label, not a coordinate or a position in the file.
+Some lights form a **large square grid**. Each light is connected by a wire
+to the lights directly above, below, left, and right of it (never
+diagonally). Your input lists these wires, but not the grid itself.
+
+Rebuild the grid from the wires and return the **ID of the light exactly in
+the middle of the grid**. The ID is a label, not a coordinate or a line
+number.
 
 ### Reading the connections
 
-- Each line has one ID before the dash and a comma-separated list after it.
-  `A-B,C` describes two wires: A to B and A to C. It does not describe a
-  chain from A through B to C.
-- A wire works both ways. A light's neighbors may be listed on other lines,
-  including lines where that light appears only after the dash.
-- Each light connects to every neighbor immediately above, below, left, or
-  right, but never diagonally. Corners have two wires, other edge lights
-  have three, and interior lights have four.
+- Each line has a light ID, a dash, and then a comma-separated list of the
+  lights it connects to.
+- `7-8` means light `7` is connected to light `8`.
+- `5-7,6,2` means light `5` is connected to lights `7`, `6`, and `2`. It
+  says nothing about whether `7`, `6`, and `2` connect to each other. It is
+  not a chain.
+- Wires work both ways: `1-2` means the same as `2-1`. A light's neighbors
+  may be listed on other lines, including lines where it appears only after
+  the dash.
 
-The center is a position in the grid. On a larger grid, several lights can
-have four neighbors, but only one is equally far from all four edges.
+### Useful facts
+
+- Corner lights have two wires, other edge lights have three, and inner
+  lights have four.
+- On a large grid, many lights have four neighbors. The center is the only
+  one that is equally far from all four edges.
+- The grid could be drawn rotated or mirrored, but the center light is the
+  same in every drawing.
 
 ### Sample input
 
@@ -32,7 +43,20 @@ have four neighbors, but only one is equally far from all four edges.
 8-3
 ```
 
-**Sample answer:** `6`. Its neighbors are `1`, `5`, `8`, and `9`.
+### Walkthrough
+
+The connections form this 3x3 grid:
+
+```text
+4--9--2
+|  |  |
+1--6--5
+|  |  |
+3--8--7
+```
+
+**Sample answer:** `6`. It is the only light with four neighbors: `1`, `5`,
+`8`, and `9`.
 
 ## Part 2
 

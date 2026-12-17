@@ -46,4 +46,4 @@ Paste your input into the day's `input.txt`. For automatic downloads, [sign in](
 
 Starting a watcher without `-s` downloads missing or empty inputs for released days (05:00 UTC), selected day first, [three minutes apart](https://www.reddit.com/r/adventofcode/wiki/faqs/automation/). Restart to resume after a failure. Single runs and **S** never start downloads.
 
-Git ignores `.env` and `input.txt`. Keep copied examples out of public commits, including those in Markdown. See [AoC's sharing guidelines](https://adventofcode.com/2026/about#faq_copying).
+Git ignores `.env` and `input.txt`.

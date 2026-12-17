@@ -2,9 +2,12 @@
 
 ## Part 1
 
-Each line is one row of a map. A `#` is a tree and a `.` is empty ground.
-Return the number of different sets of four trees that form the corners
-of a square with horizontal and vertical sides.
+Your input is a map. Each line is one row. A `#` is a tree and a `.` is
+empty ground.
+
+Count how many times **four trees sit exactly on the four corners of a
+square** whose sides follow the grid (horizontal and vertical sides).
+Return that count.
 
 ### What counts as a square?
 
@@ -12,10 +15,11 @@ of a square with horizontal and vertical sides.
   between those columns must equal the distance between the two rows.
 - Measure distance in **steps between cells**. Two adjacent cells are one
   step apart, so a solid two-by-two block of trees counts as one square.
-- Only the four corners matter. Other trees on the perimeter or inside
-  do not invalidate a square.
-- Count each square once. Squares may overlap, share corners or contain
-  smaller squares. Do not count tilted squares or non-square rectangles.
+- Only the four corners matter. Other trees on the edges or inside do not
+  stop it from being a square.
+- Count each square once. Squares may overlap, share corners, or contain
+  smaller squares.
+- Do not count tilted squares or rectangles that are not squares.
 
 ### Sample input
 
@@ -27,7 +31,90 @@ of a square with horizontal and vertical sides.
 #.#.#
 ```
 
-**Sample answer:** `5`. Four squares have side length 2 and one has side length 4.
+**Sample answer:** `5`. Four small squares have side length 2, and one large
+square has side length 4.
+
+### More examples
+
+Each of these maps contains **one** square:
+
+```text
+#...#
+.....
+.....
+.....
+#...#
+```
+
+```text
+.#..#
+.....
+.....
+.#..#
+.....
+```
+
+```text
+.....
+.....
+.##..
+.##..
+.....
+```
+
+```text
+#.###
+.##.#
+##.##
+.#.#.
+.##.#
+```
+
+Each of these maps contains **two** squares:
+
+```text
+#..#
+.##.
+.##.
+#..#
+```
+
+```text
+#...#
+.....
+..#.#
+.....
+#.#.#
+```
+
+```text
+#...#..
+.......
+..#...#
+.......
+#...#..
+.......
+..#...#
+```
+
+```text
+.##..
+.##.#
+.....
+#.##.
+..##.
+```
+
+This map contains **30** squares (16 of size 1, 9 of size 2, 4 of size 3,
+and 1 of size 4):
+
+```text
+#####
+#####
+#####
+#####
+#####
+```
 
 ## Part 2
 

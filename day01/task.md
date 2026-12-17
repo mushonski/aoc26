@@ -2,13 +2,21 @@
 
 ## Part 1
 
-Each line records the numeric type ID of one container. Many containers
-can have the same ID. Find the three types with the most containers and
-return the **product of their IDs** as one number.
+Your input is a list of container IDs, one number per line. Each container
+holds one type of item, and the number is the ID of that type. Many
+containers can have the same ID.
 
-Count occurrences across the entire input, even when equal IDs are far
-apart. An ID can occupy only one of the three places. The size of the ID
-does not affect its rank, and the counts are not the numbers to multiply.
+Find the **three IDs that appear most often** in the list. Multiply those
+three IDs together and return the product.
+
+### Rules
+
+- Count how many times each ID appears in the whole input. Equal IDs do not
+  need to be next to each other.
+- Rank IDs by their count, from most to least common. Take the top three.
+- Multiply the **IDs**, not the counts.
+- Each ID can take only one of the three places.
+- The value of an ID does not affect its rank. Only its count matters.
 
 ### Sample input
 
@@ -36,8 +44,22 @@ does not affect its rank, and the counts are not the numbers to multiply.
 76
 ```
 
-**Sample answer:** `186276`. IDs `57`, `43`, and `76` occur six, five, and
-four times respectively. Their product is `57 * 43 * 76`.
+### Walkthrough
+
+Count each ID:
+
+| ID | Count |
+| ---: | ---: |
+| `57` | 6 |
+| `43` | 5 |
+| `76` | 4 |
+| `78` | 3 |
+| `45` | 2 |
+| `55` | 1 |
+
+The three most common IDs are `57`, `43`, and `76`.
+
+**Sample answer:** `57 * 43 * 76 = 186276`.
 
 ## Part 2
 

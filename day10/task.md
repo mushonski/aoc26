@@ -2,26 +2,30 @@
 
 ## Part 1
 
-The input contains independent maps separated by blank lines. On each map,
-get every robot onto a different shelter using as few individual moves as
-possible. Return the **product** of the minimum move counts for all maps.
+Your input contains several **regions** (maps), separated by blank lines.
+Each region has some robots and some shelters. For each region, find the
+**fewest instructions** needed to get every robot onto its own shelter.
+Return the **product** of these minimums over all regions.
 
 ### Reading a map
 
 | Symbol | Meaning |
 | --- | --- |
-| `@` | A robot's starting cell. It becomes a normal path when the robot leaves. |
-| `.` | A path a robot can cross. |
-| `S` | A shelter. Any robot can use it. |
-| `#` | A crystal that blocks movement. |
+| `@` | A robot's starting tile. It is a path tile, so it is free once the robot leaves. |
+| `.` | A path. Robots can move here. |
+| `S` | A shelter. Any robot can use any shelter. |
+| `#` | A crystal. Robots can never move onto it. |
 
-One instruction moves **one robot one cell** up, down, left, or right.
-It must stay on the map and cannot enter a crystal or a cell occupied by
-another robot. You can switch robots between instructions.
+### Moving
 
-All robots must occupy shelters **at the same time**. Visiting a shelter
-and moving away does not count. Minimize the sum of the robots' moves on
-each map, not the distance traveled by the slowest robot.
+- One instruction moves **one robot one tile** up, down, left, or right.
+- You can choose a different robot for each instruction.
+- Robots may only stand on paths or shelters.
+- Two robots can never be on the same tile at the same time.
+- At the end, **all robots must be on shelters at the same time**, each on
+  a different shelter.
+- Minimize the **total number of instructions** for the region, not the
+  distance of the slowest robot.
 
 ### Sample input
 
@@ -53,8 +57,24 @@ each map, not the distance traveled by the slowest robot.
 #########################
 ```
 
-**Sample answer:** `48384`. The first map takes `8 + 8 + 12 = 28` moves.
-The other two take `36` and `48`, giving `28 * 36 * 48`.
+### Walkthrough
+
+The first region has three robots and three shelters. The fewest
+instructions is `28`. One way:
+
+| Robot | Instructions | Count |
+| --- | --- | ---: |
+| Left | `DDDDRRRR` | 8 |
+| Middle | `RRRRDDDD` | 8 |
+| Right | `DDDDRRUURRDD` | 12 |
+
+| Region | Robots | Fewest instructions |
+| ---: | ---: | ---: |
+| 1 | 3 | 28 |
+| 2 | 4 | 36 |
+| 3 | 3 | 48 |
+
+**Sample answer:** `28 * 36 * 48 = 48384`.
 
 ## Part 2
 
