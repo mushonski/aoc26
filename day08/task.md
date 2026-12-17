@@ -21,7 +21,7 @@ letters. Later steps can copy letters that earlier steps added.
 Stop when the string includes position `start + length - 1`. If the seed
 already contains the whole range, no expansion is needed.
 
-### [AoC sample input](https://adventofcode.com/2026/day/8)
+### Sample input
 
 ```text
 Seed: abcde

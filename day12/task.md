@@ -37,7 +37,7 @@ in the rightmost column. Each step moves to an open cell directly above,
 below, left, or right. The start costs zero. Return the smallest step count
 over all possible entrances and exits. They need not be on the same row.
 
-### [AoC sample input](https://adventofcode.com/2026/day/12)
+### Sample input
 
 ```text
 Room "T":

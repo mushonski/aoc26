@@ -21,7 +21,7 @@ and return the sum of their lengths.
 The printer forgets its program after each line. Even an entirely unreadable
 barcode needs at least one instruction.
 
-### [AoC sample input](https://adventofcode.com/2026/day/4)
+### Sample input
 
 ```text
 rgbrgbrgbr

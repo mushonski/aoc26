@@ -21,7 +21,7 @@ Without a condition, always apply the assignment. With `if acc < Y` or
 comparison is false, leave `acc` unchanged and continue to the next line.
 Equality fails both comparisons.
 
-### [AoC sample input](https://adventofcode.com/2026/day/11)
+### Sample input
 
 ```text
 acc = acc + 48 if acc < 460

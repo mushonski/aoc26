@@ -23,7 +23,7 @@ All robots must occupy shelters **at the same time**. Visiting a shelter
 and moving away does not count. Minimize the sum of the robots' moves on
 each map, not the distance traveled by the slowest robot.
 
-### [AoC sample input](https://adventofcode.com/2026/day/10)
+### Sample input
 
 ```text
 ###################

@@ -31,7 +31,7 @@ The current post never counts as a destination. Asking for the same color
 twice means traveling six more steps the second time. Going from violet to
 red costs just one step, even though red comes first in the color list.
 
-### [AoC sample input](https://adventofcode.com/2026/day/2)
+### Sample input
 
 ```text
 obbvb

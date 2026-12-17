@@ -36,7 +36,7 @@ Each known trace costs `base time * (1 + row + 1000 * column)`. Include
 both the traces given in the input and the ones you deduced. Obstructions
 and unresolved traces cost nothing.
 
-### [AoC sample input](https://adventofcode.com/2026/day/9)
+### Sample input
 
 ```text
 ...#..

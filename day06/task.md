@@ -20,7 +20,7 @@ middle column**. The ID is a label, not a coordinate or a position in the file.
 The center is a position in the grid. On a larger grid, several lights can
 have four neighbors, but only one is equally far from all four edges.
 
-### [AoC sample input](https://adventofcode.com/2026/day/6)
+### Sample input
 
 ```text
 7-8

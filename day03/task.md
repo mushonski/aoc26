@@ -17,7 +17,7 @@ of a square with horizontal and vertical sides.
 - Count each square once. Squares may overlap, share corners or contain
   smaller squares. Do not count tilted squares or non-square rectangles.
 
-### [AoC sample input](https://adventofcode.com/2026/day/3)
+### Sample input
 
 ```text
 #.#.#

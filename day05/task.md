@@ -24,7 +24,7 @@ written on the button.
 | `[oct]` | Write the value in base 8, then read those digits as decimal. | `20` becomes `24`. Another press gives `30`. |
 | `[bksp]` | Remove the last digit. A one-digit value becomes `0`. | `81` becomes `8`, then `0`, then stays `0`. |
 
-### [AoC sample input](https://adventofcode.com/2026/day/5)
+### Sample input
 
 ```text
 [9] [*9] [/2] [1->9] [oct] [bksp]

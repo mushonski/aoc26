@@ -19,7 +19,7 @@ A point may refer to another point defined much later. Some definitions
 are unrelated to `SHOVEL` and may refer to names that never appear.
 You do not need coordinates for every point to give the answer.
 
-### [AoC sample input](https://adventofcode.com/2026/day/7)
+### Sample input
 
 ```text
 A is at 10606,13707

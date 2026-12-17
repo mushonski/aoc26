@@ -10,7 +10,7 @@ Count occurrences across the entire input, even when equal IDs are far
 apart. An ID can occupy only one of the three places. The size of the ID
 does not affect its rank, and the counts are not the numbers to multiply.
 
-### [AoC sample input](https://adventofcode.com/2026/day/1)
+### Sample input
 
 ```text
 57
