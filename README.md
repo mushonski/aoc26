@@ -21,7 +21,9 @@ Each solution gets `input` (text) and `lines` (a fresh array). The runner normal
 | [05. Sum reachable numbers](./day05/task.md) | [11. Run an accumulator](./day11/task.md) |
 | [06. Find the center light](./day06/task.md) | [12. Cross an expanded map](./day12/task.md) |
 
-Each task's **Sample input** link opens the puzzle page. Copy the example that matches the listed answer into `sample.txt`, preserving blank lines. In `sample_result.txt`, line 1 is the Part 1 answer. Replace `TODO` on line 2 when you know the Part 2 answer.
+Each task includes a **Worked example** with its own input, explanation, and result. The **AoC sample input** link opens the separate example used by the default checks.
+
+To check either example, put its input in `sample.txt`, preserving blank lines. Line 1 of `sample_result.txt` must match the example you chose. Line 2 is for Part 2; replace `TODO` when you know its answer.
 
 Sample checks show green `[MATCH]`, red `[MISMATCH]`, or yellow `[UNCHECKED]` for a missing, blank, or `TODO` answer. Real inputs are timed but not checked.
 

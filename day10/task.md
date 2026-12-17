@@ -2,16 +2,52 @@
 
 ## Part 1
 
-Blank lines separate maps. Each `@` starts on a path. One move takes one
-robot up, down, left, or right by one cell. It may enter an unoccupied
-path (`.`) or shelter (`S`), never a crystal (`#`).
+The input contains independent maps separated by blank lines. On each map,
+get every robot onto a different shelter using as few individual moves as
+possible. Return the **product** of the minimum move counts for all maps.
 
-Find the fewest moves per map to put all robots in separate shelters at once.
-Multiply those counts across maps.
+### Reading a map
 
-### [Sample input](https://adventofcode.com/2026/day/10)
+| Symbol | Meaning |
+| --- | --- |
+| `@` | A robot's starting cell. It becomes a normal path when the robot leaves. |
+| `.` | A path a robot can cross. |
+| `S` | A shelter. Any robot can use it. |
+| `#` | A crystal that blocks movement. |
 
-**Sample answer:** `48384`. The three maps require `28`, `36`, and `48` moves.
+One instruction moves **one robot one cell** up, down, left, or right.
+It must stay on the map and cannot enter a crystal or a cell occupied by
+another robot. You can switch robots between instructions.
+
+All robots must occupy shelters **at the same time**. Visiting a shelter
+and moving away does not count. Minimize the sum of the robots' moves on
+each map, not the distance traveled by the slowest robot.
+
+### Worked example
+
+```text
+#######
+#@.S..#
+#...@S#
+#######
+
+#####
+#@#S#
+#...#
+#####
+```
+
+- On the first map the upper robot moves right twice and the lower robot
+  moves right once. That takes `2 + 1 = 3` instructions.
+- On the second map the crystal blocks the direct route. The robot must
+  go down, right, right, then up. That takes `4` instructions.
+
+**Result:** `12`. Add moves within a map, then multiply across maps: `3 * 4`.
+
+### [AoC sample input](https://adventofcode.com/2026/day/10)
+
+**Sample answer:** `48384`. The first map takes `8 + 8 + 12 = 28` moves.
+The other two take `36` and `48`, giving `28 * 36 * 48`.
 
 ## Part 2
 

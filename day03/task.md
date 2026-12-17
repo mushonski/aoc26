@@ -2,11 +2,35 @@
 
 ## Part 1
 
-In the grid, `#` marks a tree and `.` marks empty ground. Count squares of
-any positive size with a tree at each corner and sides parallel to the grid.
-Squares may overlap. Cells between the corners do not matter.
+Each line is one row of a map. A `#` is a tree and a `.` is empty ground.
+Return the number of different sets of four trees that form the corners
+of a square with horizontal and vertical sides.
 
-### [Sample input](https://adventofcode.com/2026/day/3)
+### What counts as a square?
+
+- Its top and bottom edges must span the same two columns. The distance
+  between those columns must equal the distance between the two rows.
+- Measure distance in **steps between cells**. Two adjacent cells are one
+  step apart, so a solid two-by-two block of trees counts as one square.
+- Only the four corners matter. Other trees on the perimeter or inside
+  do not invalidate a square.
+- Count each square once. Squares may overlap, share corners or contain
+  smaller squares. Do not count tilted squares or non-square rectangles.
+
+### Worked example
+
+```text
+###.
+###.
+....
+....
+```
+
+**Result:** `2`. The first two rows form one square in columns 1 and 2,
+and another in columns 2 and 3. They share two trees. The outer four trees
+form a rectangle two steps wide but only one step tall, so it does not count.
+
+### [AoC sample input](https://adventofcode.com/2026/day/3)
 
 **Sample answer:** `5`. Four squares have side length 2 and one has side length 4.
 

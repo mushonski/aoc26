@@ -2,13 +2,44 @@
 
 ## Part 1
 
-Start with `acc = 2026`. In order, each line sets `acc` to either `acc + X`
-or `X - acc`, where `X` is a signed integer.
+The input is a program with one variable, `acc`, called the accumulator.
+Set it to **2026** before the first line. Process the instructions once,
+from top to bottom, and return the value left in `acc` after the last line.
 
-Check any `if acc < Y` or `if acc > Y` **before** the update. Equality fails
-both tests. Skip failed instructions and return the final `acc`.
+### Instructions
 
-### [Sample input](https://adventofcode.com/2026/day/11)
+Each line has one assignment, optionally followed by a condition. `X` is
+an integer and can be negative.
+
+| Assignment | Meaning |
+| --- | --- |
+| `acc = acc + X` | Add X to the current value. Adding a negative X reduces it. |
+| `acc = X - acc` | Subtract the current value **from X**. For example, if `acc` is 8, `3 - acc` gives `-5`. |
+
+Without a condition, always apply the assignment. With `if acc < Y` or
+`if acc > Y`, first compare the **old** value of `acc` with Y. If the
+comparison is false, leave `acc` unchanged and continue to the next line.
+Equality fails both comparisons.
+
+### Worked example
+
+```text
+acc = acc + -26
+acc = 2012 - acc if acc > 1999
+acc = acc + 5 if acc < 12
+acc = 20 - acc
+```
+
+| Line | Before | What happens | After |
+| ---: | ---: | --- | ---: |
+| 1 | 2026 | Add `-26`. | 2000 |
+| 2 | 2000 | `2000 > 1999` is true, so calculate `2012 - 2000`. | 12 |
+| 3 | 12 | `12 < 12` is false. Skip the addition. | 12 |
+| 4 | 12 | Calculate `20 - 12`. | 8 |
+
+**Result:** `8`. Only the final value is returned, not the sum of intermediate values.
+
+### [AoC sample input](https://adventofcode.com/2026/day/11)
 
 **Sample answer:** `3545`. The first line is skipped because `2026` is not less than `460`.
 
