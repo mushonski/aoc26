@@ -2,3 +2,4 @@
 .last-input-request
 day*/input.txt
 node_modules/
+.aoc-settings.json

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawn } from 'node:child_process';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -8,7 +8,7 @@ import test from 'node:test';
 function workspace(t, forceColor = '0') {
   const cwd = mkdtempSync(join(tmpdir(), 'aoc-run-'));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
-  for (const name of ['run.js', 'package.json']) {
+  for (const name of ['run.js', 'inputs.js', 'package.json']) {
     copyFileSync(new URL(`../${name}`, import.meta.url), join(cwd, name));
   }
   const day = join(cwd, 'day07');
@@ -16,9 +16,9 @@ function workspace(t, forceColor = '0') {
   const write = (name, text) => writeFileSync(join(day, name), text);
   write('sample.txt', '10,20\n');
   write('input.txt', 'real\n');
-  const env = { ...process.env, FORCE_COLOR: forceColor };
+  const env = { ...process.env, FORCE_COLOR: forceColor, AOC_SESSION: '' };
   const run = (...args) => execFileSync(process.execPath, ['run.js', '7', ...args], { cwd, env, encoding: 'utf8' });
-  return { write, run };
+  return { write, run, cwd, env };
 }
 
 test('sample output leads with a green match or red mismatch and accepts zero', t => {
@@ -40,13 +40,54 @@ test('missing and placeholder answers show yellow unchecked instead of a mismatc
   }
 });
 
-test('an unfinished part stays silent in both modes without hiding the other part', t => {
-  const { write, run } = workspace(t);
+test('an unfinished part shows magenta crickets in both modes without hiding the other part', t => {
+  const { write, run } = workspace(t, '1');
   write('part1.js', 'export default function solve() {}');
   write('part2.js', 'export default input => input;');
   write('sample_result.txt', 'unused\n10,20\n');
-  assert.equal(run('1', '-s'), '');
-  assert.equal(run('1'), '');
-  assert.match(run(), /^Day 07 \| input.txt \| Part 2: real /);
-  assert.match(run('-s'), /^\[MATCH\] Got: 10,20 \| Expected: 10,20 /);
+  const crickets = file => new RegExp(`^\\x1b\\[35m\\[CRICKETS\\]\\x1b\\[39m .* \\| Day 07 \\| ${file} \\| Part 1 `);
+  assert.match(run('1', '-s'), crickets('sample.txt'));
+  assert.match(run('1', '-r'), crickets('input.txt'));
+  const [first, second] = run('-s').split(/\r?\n/);
+  assert.match(first, crickets('sample.txt'));
+  assert.match(second, /\[MATCH\].* Got: 10,20 \| Expected: 10,20 /);
+});
+
+test('watch mode toggles input and clearing from one header and remembers both', async t => {
+  const { write, run, cwd, env } = workspace(t);
+  write('part1.js', 'export default input => input;');
+  write('sample_result.txt', '10,20\nTODO\n');
+  assert.match(run('1'), /^\[MATCH\] Got: 10,20 .*sample\.txt/);
+  const child = spawn(process.execPath, ['run.js', '7', '1', '-w'], { cwd, env });
+  const exited = new Promise(resolve => child.once('exit', resolve));
+  let output = '';
+  child.stdout.setEncoding('utf8').on('data', text => { output += text; });
+  async function waitFor(pattern) {
+    const deadline = Date.now() + 5000;
+    while (!pattern.test(output)) {
+      if (Date.now() > deadline) assert.fail(`Timed out waiting for ${pattern}. Output:\n${output}`);
+      await new Promise(resolve => setTimeout(resolve, 20));
+    }
+  }
+
+  // Stop the watcher before the workspace is removed; Windows locks watched folders.
+  try {
+    await waitFor(/S  input sample\.txt .*C  clear on .*\n─+\n\[MATCH\] Got: 10,20 /);
+    output = '';
+    child.stdin.write('c');
+    await waitFor(/C  clear off .*\n─+\n\[MATCH\] Got: 10,20 /);
+    output = '';
+    write('part1.js', 'export default input => input; ');
+    await waitFor(/── .+ ──\n\[MATCH\] Got: 10,20 /);
+    assert.doesNotMatch(output, /AoC 2026/);
+    output = '';
+    child.stdin.write('s');
+    await waitFor(/S  input input\.txt .*C  clear off [\s\S]*Day 07 \| input\.txt \| Part 1: real /);
+  } finally {
+    child.kill();
+    await exited;
+  }
+
+  assert.deepEqual(JSON.parse(readFileSync(join(cwd, '.aoc-settings.json'), 'utf8')), { input: 'real', clear: false });
+  assert.match(run('1'), /^Day 07 \| input\.txt \| Part 1: real /);
 });

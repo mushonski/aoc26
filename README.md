@@ -6,9 +6,9 @@ Solve [all 12 days](https://adventofcode.com/2026) in JavaScript with Node.js 22
 
 1. Open [the workspace](./aoc-2026.code-workspace) in VS Code and read [Day 2](./day02/task.md).
 2. The [Day 2 sample](./day02/sample.txt) is ready to run: `brro` should give [13](./day02/sample_result.txt). No sign-in or download is needed.
-3. Run `node run 2 1 -sw` and edit [part1.js](./day02/part1.js). Return your answer and save to rerun. Press **S** in the terminal to switch inputs or **Ctrl+C** to stop.
+3. Run `node run 2 1 -sw` and edit [part1.js](./day02/part1.js). Return your answer and save to rerun. Press **S** in the terminal to switch inputs, **C** to turn screen clearing on or off, or **Ctrl+C** to stop.
 
-Each solution gets `input` (text) and `lines` (a fresh array). The runner normalizes line endings and removes one final newline, preserving spaces and blank lines. Returning `undefined` prints nothing; `0` counts.
+Each solution gets `input` (text) and `lines` (a fresh array). The runner normalizes line endings and removes one final newline, preserving spaces and blank lines. Returning `undefined` prints a magenta `[CRICKETS]` line; `0` counts as an answer.
 
 ## Tasks and sample inputs
 
@@ -31,19 +31,19 @@ Sample checks show green `[MATCH]`, red `[MISMATCH]`, or yellow `[UNCHECKED]` fo
 
 | Command or shortcut | Action |
 | --- | --- |
-| `node run 7` / `node run 7 2` | Run Day 7 once, both parts or only Part 2. |
-| `node run 7 -w` | Run and watch Day 7. Add `-s` for its sample. |
+| `node run 7` / `node run 7 2` | Run Day 7 once, both parts or only Part 2. Add `-s` or `-r` to force the sample or real input. |
+| `node run 7 -w` | Run and watch Day 7. |
 | `node run -sw` | Watch all days with samples, offline. |
-| `npm start` or **Ctrl+Shift+B** | Watch all days with real inputs. |
+| `npm start` or **Ctrl+Shift+B** | Watch all days. |
 | **F5** / **Ctrl+F5** | Debug or run both parts of the active file's day. |
 | `npm test` | Check the runner and downloader offline. |
 
-Saving a solution reruns that part. Saving the active input or sample results reruns the selected parts. To edit a Markdown preview, right-click its tab and choose **Reopen Editor With... > Text Editor**.
+Runs use the sample until you press **S** in a watcher to switch to your real input. Watch mode keeps a one-line header at the top that shows the input file and whether the screen clears before each run. Press **S** to switch inputs and **C** to turn clearing on or off. With clearing off, each save adds a timestamp line and the new results below the old ones. Both settings are saved in `.aoc-settings.json` and also apply to single runs. Saving a solution reruns that part. Saving the active input or sample results reruns the selected parts. To edit a Markdown preview, right-click its tab and choose **Reopen Editor With... > Text Editor**.
 
 ## Personal inputs
 
 Paste your input into the day's `input.txt`. For automatic downloads, [sign in](https://adventofcode.com/2026/auth/login), copy [.env.example](./.env.example) to `.env` if needed, and set `AOC_SESSION` without the `session=` prefix. An environment variable takes priority.
 
-Starting a watcher without `-s` downloads missing or empty inputs for released days (05:00 UTC), selected day first, [three minutes apart](https://www.reddit.com/r/adventofcode/wiki/faqs/automation/). Restart to resume after a failure. Single runs and **S** never start downloads.
+A watcher using your real input downloads missing or empty inputs for released days (05:00 UTC), selected day first, [three minutes apart](https://www.reddit.com/r/adventofcode/wiki/faqs/automation/). This starts when the watcher starts or when you first press **S** to switch to real input. Restart to resume after a failure. Single runs never start downloads.
 
-Git ignores `.env` and `input.txt`.
+Git ignores `.env`, `.aoc-settings.json`, and `input.txt`.

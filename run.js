@@ -1,6 +1,6 @@
-import { existsSync, readdirSync, readFileSync, statSync, watch } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync, watch, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { parseArgs, styleText } from 'node:util';
+import { format, parseArgs, stripVTControlCharacters, styleText } from 'node:util';
 import { Worker, workerData } from 'node:worker_threads';
 
 const { values, positionals } = parseArgs({
@@ -8,6 +8,7 @@ const { values, positionals } = parseArgs({
   options: {
     watch: { type: 'boolean', short: 'w' },
     sample: { type: 'boolean', short: 's' },
+    real: { type: 'boolean', short: 'r' },
   },
 });
 
@@ -19,41 +20,112 @@ const labels = workerData ?? {
   match: styleText('green', '[MATCH]'),
   mismatch: styleText('red', '[MISMATCH]'),
   unchecked: styleText('yellow', '[UNCHECKED]'),
+  empty: styleText('magenta', '[CRICKETS]'),
 };
-let useSample = Boolean(values.sample);
+const settingsFile = join(import.meta.dirname, '.aoc-settings.json');
+const settings = loadSettings();
+let useSample = values.sample || (!values.real && settings.input !== 'real');
+let clearScreen = settings.clear ?? true;
 let rerunLast;
+let downloading = false;
+// Everything shown below the watch header, so a toggle can redraw the screen.
+let screen = '';
+
+function loadSettings() {
+  try {
+    return JSON.parse(readFileSync(settingsFile, 'utf8'));
+  } catch {
+    return {};
+  }
+}
+
+function saveSettings() {
+  const saved = { input: useSample ? 'sample' : 'real', clear: clearScreen };
+  writeFileSync(settingsFile, `${JSON.stringify(saved, null, 2)}\n`);
+}
 
 function inputFile() {
   return useSample ? 'sample.txt' : 'input.txt';
 }
 
-if ((day ? !days.includes(day) : !values.watch) ||
+function header() {
+  const key = name => styleText('inverse', ` ${name} `);
+  const value = (text, color) => styleText('bold', styleText(color, text));
+  const bar = styleText('dim', '│');
+  const line = [
+    `${styleText('yellow', '★')} ${styleText('bold', 'AoC 2026')} ${styleText('dim', '·')} ${day ? `day ${Number(day)}` : 'all days'}`,
+    `${key('S')} input ${value(inputFile(), useSample ? 'yellow' : 'green')}`,
+    `${key('C')} clear ${clearScreen ? value('on', 'green') : value('off', 'red')}`,
+    `${key('Ctrl+C')} quit`,
+  ].join(`  ${bar}  `);
+  const width = Math.min(stripVTControlCharacters(line).length, process.stdout.columns || Infinity);
+  return `${line}\n${styleText('dim', '─'.repeat(width))}\n`;
+}
+
+function print(text, stream = process.stdout) {
+  screen += text;
+  stream.write(text);
+}
+
+function redraw() {
+  console.clear();
+  process.stdout.write(header() + screen);
+}
+
+function startRun() {
+  if (clearScreen) {
+    screen = '';
+    redraw();
+  } else if (screen) {
+    print(`${styleText('dim', `── ${new Date().toLocaleTimeString()} ──`)}\n`);
+  }
+}
+
+function startDownloads() {
+  if (downloading || useSample) return;
+  downloading = true;
+  const queue = day ? [day, ...days.filter(id => id !== day)] : days;
+  import('./inputs.js')
+    .then(({ syncInputs }) => syncInputs(import.meta.dirname, queue))
+    .catch(error => {
+      console.error(`Input sync stopped: ${error.message} Watching continues. Restart to resume downloads.`);
+    });
+}
+
+if ((day ? !days.includes(day) : !values.watch) || (values.sample && values.real) ||
     (part !== undefined && !['1', '2'].includes(part)) || extra.length) {
-  console.error('Usage: node run <day 1-12> [1|2] [--sample] [--watch]  or  node run --watch [--sample]');
+  console.error('Usage: node run <day 1-12> [1|2] [--sample|--real] [--watch]  or  node run --watch [--sample|--real]');
   process.exit(1);
 }
 
 if (values.watch) {
+  // Keep watcher messages on screen when a toggle redraws it.
+  console.log = (...args) => print(`${format(...args)}\n`);
+  console.error = (...args) => print(`${format(...args)}\n`, process.stderr);
+  if (clearScreen) console.clear();
+  process.stdout.write(header());
   for (const id of day ? [day] : days) watchDay(id);
-  console.log(`Watching ${day ? `day${day}` : 'all days'} (${inputFile()}). Press S to switch sample/real. Ctrl+C stops.`);
   if (process.stdin.isTTY) process.stdin.setRawMode(true);
   process.stdin.setEncoding('utf8');
   process.stdin.on('data', key => {
     if (key === '\x03') process.exit(0);
-    if (key.trim().toLowerCase() !== 's') return;
-    useSample = !useSample;
-    console.log(`Using ${inputFile()}.`);
-    rerunLast?.();
+    const pressed = key.trim().toLowerCase();
+    if (pressed === 's') {
+      useSample = !useSample;
+      saveSettings();
+      if (!rerunLast || !clearScreen) redraw();
+      rerunLast?.();
+      startDownloads();
+    } else if (pressed === 'c') {
+      clearScreen = !clearScreen;
+      saveSettings();
+      redraw();
+    }
   });
-
-  if (!useSample) {
-    const { syncInputs } = await import('./inputs.js');
-    const queue = day ? [day, ...days.filter(id => id !== day)] : days;
-    syncInputs(import.meta.dirname, queue).catch(error => {
-      console.error(`Input sync stopped: ${error.message} Watching continues. Restart to resume downloads.`);
-    });
-  }
+  startDownloads();
 } else {
+  // Watch workers write to a pipe; the watcher clears the terminal for them.
+  if (!workerData && clearScreen) console.clear();
   await runDay(day);
 }
 
@@ -76,11 +148,14 @@ async function runDay(id) {
     const { default: solve } = await import(`./day${id}/part${n}.js`);
     const start = performance.now();
     const answer = await solve(input, input.split('\n'));
-    if (answer === undefined) continue;
-
     const ms = (performance.now() - start).toFixed(3);
-    const actual = String(answer);
     const label = `Day ${id} | ${file} | Part ${n}`;
+    if (answer === undefined) {
+      console.log(`${labels.empty} 🦗 Nothing returned yet... | ${label} (${ms} ms)`);
+      continue;
+    }
+
+    const actual = String(answer);
     if (!useSample) {
       console.log(`${label}: ${actual} (${ms} ms)`);
       continue;
@@ -113,11 +188,19 @@ function watchDay(id) {
   function run(selectedPart) {
     rerunLast = () => run(selectedPart);
     worker?.terminate();
-    const argv = [id];
-    if (selectedPart) argv.push(selectedPart);
-    if (useSample) argv.push('--sample');
-    worker = new Worker(import.meta.filename, { argv, workerData: labels, env: { ...process.env, AOC_SESSION: '' } });
-    worker.once('error', console.error);
+    startRun();
+    const argv = [id, ...(selectedPart ? [selectedPart] : []), useSample ? '--sample' : '--real'];
+    const current = new Worker(import.meta.filename, {
+      argv, workerData: labels, env: { ...process.env, AOC_SESSION: '' }, stdout: true, stderr: true,
+    });
+    for (const [stream, target] of [[current.stdout, process.stdout], [current.stderr, process.stderr]]) {
+      stream.setEncoding('utf8');
+      stream.on('data', text => {
+        if (worker === current) print(text, target);
+      });
+    }
+    current.once('error', console.error);
+    worker = current;
   }
 
   for (const name of readdirSync(dir)) wasWritten(name);
