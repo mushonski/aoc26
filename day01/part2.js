@@ -4,5 +4,4 @@
  * @param {string[]} lines
  */
 export default function part2(input, lines) {
-    return 123;
 }
