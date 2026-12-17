@@ -1,0 +1,3 @@
+Seed: pale
+Password start: 7
+Password length: 5

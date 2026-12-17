@@ -5,7 +5,7 @@ Solve [all 12 days](https://adventofcode.com/2026) in JavaScript with Node.js 22
 ## Start with a sample
 
 1. Open [the workspace](./aoc-2026.code-workspace) in VS Code and read [Day 2](./day02/task.md).
-2. Copy [the five-letter example program](https://adventofcode.com/2026/day/2) into `day02/sample.txt`. Its expected answer is `16`.
+2. The [Day 2 sample](./day02/sample.txt) is ready to run: `brro` should give [13](./day02/sample_result.txt). No sign-in or download is needed.
 3. Run `node run 2 1 -sw` and edit [part1.js](./day02/part1.js). Return your answer and save to rerun. Press **S** in the terminal to switch inputs or **Ctrl+C** to stop.
 
 Each solution gets `input` (text) and `lines` (a fresh array). The runner normalizes line endings and removes one final newline, preserving spaces and blank lines. Returning `undefined` prints nothing; `0` counts.
@@ -21,9 +21,9 @@ Each solution gets `input` (text) and `lines` (a fresh array). The runner normal
 | [05. Sum reachable numbers](./day05/task.md) | [11. Run an accumulator](./day11/task.md) |
 | [06. Find the center light](./day06/task.md) | [12. Cross an expanded map](./day12/task.md) |
 
-Each task includes a **Worked example** with its own input, explanation, and result. The **AoC sample input** link opens the separate example used by the default checks.
+Each day ships with the **Worked example** from its task description in `sample.txt` and its expected answer in `sample_result.txt`. Run `node run 7 -s` to check Day 7 or `node run -sw` to watch all days offline.
 
-To check either example, put its input in `sample.txt`, preserving blank lines. Line 1 of `sample_result.txt` must match the example you chose. Line 2 is for Part 2; replace `TODO` when you know its answer.
+To try a different example, such as the one linked under **AoC sample input**, change `sample.txt` and line 1 of `sample_result.txt` together. Preserve blank lines in the input. Line 2 of the result file is for Part 2; replace `TODO` when you know its answer.
 
 Sample checks show green `[MATCH]`, red `[MISMATCH]`, or yellow `[UNCHECKED]` for a missing, blank, or `TODO` answer. Real inputs are timed but not checked.
 

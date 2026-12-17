@@ -1,0 +1,5 @@
+SHOVEL is between HILL and BASE
+POST is +2,-3 from LOST
+HILL is -4,+6 from CAMP
+BASE is at 8,14
+CAMP is at 18,4

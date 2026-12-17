@@ -1,0 +1,4 @@
+acc = acc + -26
+acc = 2012 - acc if acc > 1999
+acc = acc + 5 if acc < 12
+acc = 20 - acc
