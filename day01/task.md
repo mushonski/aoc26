@@ -10,31 +10,6 @@ Count occurrences across the entire input, even when equal IDs are far
 apart. An ID can occupy only one of the three places. The size of the ID
 does not affect its rank, and the counts are not the numbers to multiply.
 
-### Worked example
-
-```text
-14
-6
-14
-2
-80
-6
-14
-2
-6
-14
-```
-
-| ID | Occurrences | Include in product? |
-| ---: | ---: | --- |
-| 14 | 4 | Yes |
-| 6 | 3 | Yes |
-| 2 | 2 | Yes |
-| 80 | 1 | No |
-
-**Result:** `168`. The largest ID, `80`, occurs only once. Multiply
-`14 * 6 * 2`, not the counts `4 * 3 * 2`.
-
 ### [AoC sample input](https://adventofcode.com/2026/day/1)
 
 ```text

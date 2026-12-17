@@ -37,30 +37,6 @@ in the rightmost column. Each step moves to an open cell directly above,
 below, left, or right. The start costs zero. Return the smallest step count
 over all possible entrances and exits. They need not be on the same row.
 
-### Worked example
-
-```text
-Room "T":
-
-TTT
-TTT
-TTT
-
-#.#
-...
-#.#
-```
-
-The initial layout is three cells wide. Each round triples the width,
-so round one has 9 room names across and round eight has `3^9 = 19,683`.
-The floor plans triple that width once more, to `59,049` cells.
-
-Every floor plan has an open middle row. Those rows line up across adjacent
-rooms, so a straight path crosses the map without any vertical moves.
-
-**Result:** `59048`. Crossing 59,049 cells takes 59,048 steps because the
-starting cell is free. No path can use fewer rightward steps.
-
 ### [AoC sample input](https://adventofcode.com/2026/day/12)
 
 ```text

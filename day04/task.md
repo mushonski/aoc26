@@ -21,24 +21,6 @@ and return the sum of their lengths.
 The printer forgets its program after each line. Even an entirely unreadable
 barcode needs at least one instruction.
 
-### Worked example
-
-```text
-b?bgb
-yo?yo
-????
-```
-
-| Barcode | A shortest program | Printed result | Cost |
-| --- | --- | --- | ---: |
-| `b?bgb` | `bg` | `bgbgb` | 2 |
-| `yo?yo` | `yob` | `yobyo` | 3 |
-| `????` | `g` | `gggg` | 1 |
-
-**Result:** `6`. In the second line, a two-color program would put the
-same color at positions 2 and 4, but those must be `o` and `y`. Three
-instructions work even though the barcode length is not divisible by three.
-
 ### [AoC sample input](https://adventofcode.com/2026/day/4)
 
 ```text

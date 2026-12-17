@@ -21,24 +21,6 @@ letters. Later steps can copy letters that earlier steps added.
 Stop when the string includes position `start + length - 1`. If the seed
 already contains the whole range, no expansion is needed.
 
-### Worked example
-
-```text
-Seed: pale
-Password start: 7
-Password length: 5
-```
-
-| Step | Positions copied | Letters | Append | String after the step |
-| ---: | --- | --- | --- | --- |
-| 1 | 1 | `p` | `p` | `palep` |
-| 2 | 2 through 3 | `al` | `la` | `palepla` |
-| 3 | 3 through 5 | `lep` | `pel` | `paleplapel` |
-| 4 | 4 through 7 | `epla` | `alpe` | `paleplapelalpe` |
-
-**Result:** `apela`. The third step gives ten letters, but the range ends
-at position 11. After step four, read positions 7 through 11 inclusive.
-
 ### [AoC sample input](https://adventofcode.com/2026/day/8)
 
 ```text

@@ -24,23 +24,6 @@ written on the button.
 | `[oct]` | Write the value in base 8, then read those digits as decimal. | `20` becomes `24`. Another press gives `30`. |
 | `[bksp]` | Remove the last digit. A one-digit value becomes `0`. | `81` becomes `8`, then `0`, then stays `0`. |
 
-### Worked example
-
-```text
-[2] [*3]
-```
-
-| Presses | Values reached for the first time |
-| ---: | --- |
-| 0 | `0` |
-| 1 | `2` |
-| 2 | `6`, `22` |
-| 3 | `18`, `62`, `66`, `222` |
-
-**Result:** `398`. For example, pressing `[2]`, `[*3]`, `[2]` displays
-`2`, then `6`, then `62`. Pressing `[*3]` first leaves the initial `0`
-unchanged and does not add another copy of it to the sum.
-
 ### [AoC sample input](https://adventofcode.com/2026/day/5)
 
 ```text

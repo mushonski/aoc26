@@ -21,24 +21,6 @@ Without a condition, always apply the assignment. With `if acc < Y` or
 comparison is false, leave `acc` unchanged and continue to the next line.
 Equality fails both comparisons.
 
-### Worked example
-
-```text
-acc = acc + -26
-acc = 2012 - acc if acc > 1999
-acc = acc + 5 if acc < 12
-acc = 20 - acc
-```
-
-| Line | Before | What happens | After |
-| ---: | ---: | --- | ---: |
-| 1 | 2026 | Add `-26`. | 2000 |
-| 2 | 2000 | `2000 > 1999` is true, so calculate `2012 - 2000`. | 12 |
-| 3 | 12 | `12 < 12` is false. Skip the addition. | 12 |
-| 4 | 12 | Calculate `20 - 12`. | 8 |
-
-**Result:** `8`. Only the final value is returned, not the sum of intermediate values.
-
 ### [AoC sample input](https://adventofcode.com/2026/day/11)
 
 ```text

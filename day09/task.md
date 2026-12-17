@@ -36,25 +36,6 @@ Each known trace costs `base time * (1 + row + 1000 * column)`. Include
 both the traces given in the input and the ones you deduced. Obstructions
 and unresolved traces cost nothing.
 
-### Worked example
-
-```text
-F.
-..
-```
-
-The top-right cell can only connect left and down, so it must be `7`.
-The bottom-left cell must be `L` and the bottom-right must be `J`.
-
-| Cell (row, column) | Trace | Print time |
-| --- | --- | ---: |
-| (0, 0) | `F` | `5 * 1 = 5` |
-| (0, 1) | `7` | `7 * 1001 = 7007` |
-| (1, 0) | `L` | `11 * 2 = 22` |
-| (1, 1) | `J` | `13 * 1002 = 13026` |
-
-**Result:** `20060` microseconds, including the original `F`.
-
 ### [AoC sample input](https://adventofcode.com/2026/day/9)
 
 ```text

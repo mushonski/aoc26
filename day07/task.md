@@ -19,23 +19,6 @@ A point may refer to another point defined much later. Some definitions
 are unrelated to `SHOVEL` and may refer to names that never appear.
 You do not need coordinates for every point to give the answer.
 
-### Worked example
-
-```text
-SHOVEL is between HILL and BASE
-POST is +2,-3 from LOST
-HILL is -4,+6 from CAMP
-BASE is at 8,14
-CAMP is at 18,4
-```
-
-1. `CAMP` is at `(18, 4)`, so `HILL` is at `(18 - 4, 4 + 6) = (14, 10)`.
-2. `BASE` is at `(8, 14)`. The midpoint has x-coordinate `(14 + 8) / 2 = 11`
-   and y-coordinate `(10 + 14) / 2 = 12`.
-3. Only `POST` needs `LOST`, so that missing definition does not matter.
-
-**Result:** `11,12`.
-
 ### [AoC sample input](https://adventofcode.com/2026/day/7)
 
 ```text

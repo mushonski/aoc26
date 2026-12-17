@@ -17,19 +17,6 @@ of a square with horizontal and vertical sides.
 - Count each square once. Squares may overlap, share corners or contain
   smaller squares. Do not count tilted squares or non-square rectangles.
 
-### Worked example
-
-```text
-###.
-###.
-....
-....
-```
-
-**Result:** `2`. The first two rows form one square in columns 1 and 2,
-and another in columns 2 and 3. They share two trees. The outer four trees
-form a rectangle two steps wide but only one step tall, so it does not count.
-
 ### [AoC sample input](https://adventofcode.com/2026/day/3)
 
 ```text

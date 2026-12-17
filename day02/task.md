@@ -31,21 +31,6 @@ The current post never counts as a destination. Asking for the same color
 twice means traveling six more steps the second time. Going from violet to
 red costs just one step, even though red comes first in the color list.
 
-### Worked example
-
-```text
-brro
-```
-
-| Instruction | Start | Posts visited, in order | End | Steps | Total |
-| --- | --- | --- | --- | ---: | ---: |
-| `b` | Red, 0 | `o y g b` | Blue, 4 | 4 | 4 |
-| `r` | Blue, 4 | `v r` | Red, 6 | 2 | 6 |
-| `r` | Red, 6 | `o y g b v r` | Red, 12 | 6 | 12 |
-| `o` | Red, 12 | `o` | Orange, 13 | 1 | 13 |
-
-**Result:** `13`. Four instructions cost `4 + 2 + 6 + 1` steps.
-
 ### [AoC sample input](https://adventofcode.com/2026/day/2)
 
 ```text

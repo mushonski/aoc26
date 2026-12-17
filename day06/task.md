@@ -20,33 +20,6 @@ middle column**. The ID is a label, not a coordinate or a position in the file.
 The center is a position in the grid. On a larger grid, several lights can
 have four neighbors, but only one is equally far from all four edges.
 
-### Worked example
-
-```text
-8-3,1
-3-5,7
-5-4
-1-7,6
-7-4,2
-4-9
-6-2
-2-9
-```
-
-One arrangement that satisfies every wire is:
-
-```text
-8---3---5
-|   |   |
-1---7---4
-|   |   |
-6---2---9
-```
-
-**Result:** `7`. The line starting with `7` lists only `4` and `2`.
-The lines starting with `3` and `1` supply its other two neighbors.
-Turning the grid around does not change the center.
-
 ### [AoC sample input](https://adventofcode.com/2026/day/6)
 
 ```text
