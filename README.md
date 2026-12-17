@@ -6,7 +6,7 @@ Solve [all 12 days](https://adventofcode.com/2026) in JavaScript with Node.js 22
 
 1. Open [the workspace](./aoc-2026.code-workspace) in VS Code and read [Day 2](./day02/task.md).
 2. The [Day 2 sample](./day02/sample.txt) is ready to run: `brro` should give [13](./day02/sample_result.txt). No sign-in or download is needed.
-3. Run `node run 2 1 -sw` and edit [part1.js](./day02/part1.js). Return your answer and save to rerun. Press **S** in the terminal to switch inputs, **C** to turn screen clearing on or off, or **Ctrl+C** to stop.
+3. Run `node run 2 1 -sw` and edit [part1.js](./day02/part1.js). Return your answer and save to rerun. Press **S** in the terminal to switch inputs, **C** to turn screen clearing on or off, **K** to kill a slow run, or **Ctrl+C** to stop.
 
 Each solution gets `input` (text) and `lines` (a fresh array). The runner normalizes line endings and removes one final newline, preserving spaces and blank lines. Returning `undefined` prints a magenta `[CRICKETS]` line; `0` counts as an answer.
 
@@ -38,7 +38,7 @@ Sample checks show green `[MATCH]`, red `[MISMATCH]`, or yellow `[UNCHECKED]` fo
 | **F5** / **Ctrl+F5** | Debug or run both parts of the active file's day. |
 | `npm test` | Check the runner and downloader offline. |
 
-Runs use the sample until you press **S** in a watcher to switch to your real input. Watch mode keeps a one-line header at the top that shows the input file and whether the screen clears before each run. Press **S** to switch inputs and **C** to turn clearing on or off. With clearing off, each save adds a timestamp line and the new results below the old ones. Both settings are saved in `.aoc-settings.json` and also apply to single runs. Saving a solution reruns that part. Saving the active input or sample results reruns the selected parts. To edit a Markdown preview, right-click its tab and choose **Reopen Editor With... > Text Editor**.
+Runs use the sample until you press **S** in a watcher to switch to your real input. Watch mode keeps a one-line header at the top that shows the input file and whether the screen clears before each run. Press **S** to switch inputs and **C** to turn clearing on or off. With clearing off, each save adds a timestamp line and the new results below the old ones. Both settings are saved in `.aoc-settings.json` and also apply to single runs. Saving a solution reruns that part. A watcher runs each solution in a separate process and stops the old run when you save again. If a run takes longer than 0.3 seconds, a status line shows how long it has been running. Press **K** to kill all running solutions. Saving the active input or sample results reruns the selected parts. To edit a Markdown preview, right-click its tab and choose **Reopen Editor With... > Text Editor**.
 
 ## Personal inputs
 

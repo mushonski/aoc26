@@ -1,7 +1,7 @@
+import { spawn } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync, watch, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { format, parseArgs, stripVTControlCharacters, styleText } from 'node:util';
-import { Worker, workerData } from 'node:worker_threads';
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -15,8 +15,9 @@ const { values, positionals } = parseArgs({
 const [dayArg, part, ...extra] = positionals;
 const days = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0'));
 const day = dayArg?.replace(/^day/, '').padStart(2, '0');
-// Watch workers write to a pipe, so choose colors in the terminal process.
-const labels = workerData ?? {
+// Watch runs happen in a child process that writes to a pipe, so choose colors in the terminal process.
+const childLabels = process.env.AOC_RUN_LABELS;
+const labels = childLabels ? JSON.parse(childLabels) : {
   match: styleText('green', '[MATCH]'),
   mismatch: styleText('red', '[MISMATCH]'),
   unchecked: styleText('yellow', '[UNCHECKED]'),
@@ -30,6 +31,11 @@ let rerunLast;
 let downloading = false;
 // Everything shown below the watch header, so a toggle can redraw the screen.
 let screen = '';
+// Solutions still running in child processes, shown in a live status line.
+const jobs = new Set();
+const spinner = '⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏';
+let statusShown = false;
+let ticker;
 
 function loadSettings() {
   try {
@@ -63,13 +69,58 @@ function header() {
 }
 
 function print(text, stream = process.stdout) {
+  hideStatus();
   screen += text;
   stream.write(text);
+  showStatus();
 }
 
 function redraw() {
   console.clear();
+  statusShown = false;
   process.stdout.write(header() + screen);
+  showStatus();
+}
+
+function seconds(ms) {
+  return `${(ms / 1000).toFixed(1)}s`;
+}
+
+function hideStatus() {
+  if (!statusShown) return;
+  process.stdout.write('\r\x1b[2K');
+  statusShown = false;
+}
+
+// Draw a spinner line below the output for runs slower than 300 ms. Terminals only.
+function showStatus() {
+  const now = performance.now();
+  const slow = [...jobs].filter(job => now - job.start >= 300);
+  if (!process.stdout.isTTY || statusShown || !slow.length || (screen && !screen.endsWith('\n'))) return;
+  const frame = styleText('cyan', spinner[Math.floor(now / 80) % spinner.length]);
+  const kill = `${styleText('inverse', ' K ')} kill`;
+  let line = `${frame} Running ${slow.map(job => `${job.name} ${styleText('bold', seconds(now - job.start))}`).join(', ')}  ${kill}`;
+  if (stripVTControlCharacters(line).length >= (process.stdout.columns || Infinity)) {
+    line = `${frame} Running ${slow.length} solutions  ${kill}`;
+  }
+  process.stdout.write(line);
+  statusShown = true;
+}
+
+function track(job) {
+  jobs.add(job);
+  ticker ??= setInterval(() => {
+    hideStatus();
+    showStatus();
+  }, 80);
+}
+
+function untrack(job) {
+  jobs.delete(job);
+  if (jobs.size) return;
+  clearInterval(ticker);
+  ticker = undefined;
+  hideStatus();
 }
 
 function startRun() {
@@ -104,13 +155,23 @@ if (values.watch) {
   console.error = (...args) => print(`${format(...args)}\n`, process.stderr);
   if (clearScreen) console.clear();
   process.stdout.write(header());
+  // Do not leave solutions running after the watcher stops.
+  process.on('exit', () => {
+    for (const job of jobs) job.child.kill();
+  });
+  for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => process.exit(0));
   for (const id of day ? [day] : days) watchDay(id);
   if (process.stdin.isTTY) process.stdin.setRawMode(true);
   process.stdin.setEncoding('utf8');
   process.stdin.on('data', key => {
     if (key === '\x03') process.exit(0);
     const pressed = key.trim().toLowerCase();
-    if (pressed === 's') {
+    if (pressed === 'k') {
+      for (const job of jobs) {
+        job.killed = true;
+        job.child.kill();
+      }
+    } else if (pressed === 's') {
       useSample = !useSample;
       saveSettings();
       if (!rerunLast || !clearScreen) redraw();
@@ -124,8 +185,8 @@ if (values.watch) {
   });
   startDownloads();
 } else {
-  // Watch workers write to a pipe; the watcher clears the terminal for them.
-  if (!workerData && clearScreen) console.clear();
+  // Watch runs write to a pipe; the watcher clears the terminal for them.
+  if (!childLabels && clearScreen) console.clear();
   await runDay(day);
 }
 
@@ -173,7 +234,7 @@ function watchDay(id) {
   const dir = join(import.meta.dirname, `day${id}`);
   const versions = new Map();
   const changed = new Set();
-  let worker;
+  let job;
   let timer;
 
   // Windows can report reads as changes. Compare the file after the save settles.
@@ -187,20 +248,32 @@ function watchDay(id) {
 
   function run(selectedPart) {
     rerunLast = () => run(selectedPart);
-    worker?.terminate();
+    if (job) {
+      job.child.kill();
+      untrack(job);
+    }
     startRun();
     const argv = [id, ...(selectedPart ? [selectedPart] : []), useSample ? '--sample' : '--real'];
-    const current = new Worker(import.meta.filename, {
-      argv, workerData: labels, env: { ...process.env, AOC_SESSION: '' }, stdout: true, stderr: true,
+    const child = spawn(process.execPath, [import.meta.filename, ...argv], {
+      env: { ...process.env, AOC_SESSION: '', AOC_RUN_LABELS: JSON.stringify(labels) },
+      stdio: ['ignore', 'pipe', 'pipe'],
     });
-    for (const [stream, target] of [[current.stdout, process.stdout], [current.stderr, process.stderr]]) {
+    const current = { child, name: `Day ${id}${selectedPart ? ` part ${selectedPart}` : ''}`, start: performance.now() };
+    job = current;
+    track(current);
+    for (const [stream, target] of [[child.stdout, process.stdout], [child.stderr, process.stderr]]) {
       stream.setEncoding('utf8');
       stream.on('data', text => {
-        if (worker === current) print(text, target);
+        if (job === current) print(text, target);
       });
     }
-    current.once('error', console.error);
-    worker = current;
+    child.once('error', error => console.error(`${current.name} could not start: ${error.message}`));
+    child.once('close', () => {
+      untrack(current);
+      if (!current.killed) return;
+      const newline = screen && !screen.endsWith('\n') ? '\n' : '';
+      print(`${newline}${styleText('red', '[KILLED]')} ${current.name} after ${seconds(performance.now() - current.start)}\n`);
+    });
   }
 
   for (const name of readdirSync(dir)) wasWritten(name);

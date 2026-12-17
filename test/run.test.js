@@ -21,6 +21,29 @@ function workspace(t, forceColor = '0') {
   return { write, run, cwd, env };
 }
 
+// Run the watcher, then call stop() before the workspace is removed; Windows locks watched folders.
+function watcher(cwd, env, ...args) {
+  const child = spawn(process.execPath, ['run.js', '7', ...args], { cwd, env });
+  const exited = new Promise(resolve => child.once('exit', resolve));
+  const watch = {
+    output: '',
+    press: key => child.stdin.write(key),
+    async waitFor(pattern) {
+      const deadline = Date.now() + 5000;
+      while (!pattern.test(watch.output)) {
+        if (Date.now() > deadline) assert.fail(`Timed out waiting for ${pattern}. Output:\n${watch.output}`);
+        await new Promise(resolve => setTimeout(resolve, 20));
+      }
+    },
+    async stop() {
+      child.kill();
+      await exited;
+    },
+  };
+  child.stdout.setEncoding('utf8').on('data', text => { watch.output += text; });
+  return watch;
+}
+
 test('sample output leads with a green match or red mismatch and accepts zero', t => {
   const { write, run } = workspace(t, '1');
   write('part1.js', 'export default input => input;');
@@ -58,36 +81,36 @@ test('watch mode toggles input and clearing from one header and remembers both',
   write('part1.js', 'export default input => input;');
   write('sample_result.txt', '10,20\nTODO\n');
   assert.match(run('1'), /^\[MATCH\] Got: 10,20 .*sample\.txt/);
-  const child = spawn(process.execPath, ['run.js', '7', '1', '-w'], { cwd, env });
-  const exited = new Promise(resolve => child.once('exit', resolve));
-  let output = '';
-  child.stdout.setEncoding('utf8').on('data', text => { output += text; });
-  async function waitFor(pattern) {
-    const deadline = Date.now() + 5000;
-    while (!pattern.test(output)) {
-      if (Date.now() > deadline) assert.fail(`Timed out waiting for ${pattern}. Output:\n${output}`);
-      await new Promise(resolve => setTimeout(resolve, 20));
-    }
-  }
-
-  // Stop the watcher before the workspace is removed; Windows locks watched folders.
+  const watch = watcher(cwd, env, '1', '-w');
   try {
-    await waitFor(/S  input sample\.txt .*C  clear on .*\n─+\n\[MATCH\] Got: 10,20 /);
-    output = '';
-    child.stdin.write('c');
-    await waitFor(/C  clear off .*\n─+\n\[MATCH\] Got: 10,20 /);
-    output = '';
+    await watch.waitFor(/S  input sample\.txt .*C  clear on .*\n─+\n\[MATCH\] Got: 10,20 /);
+    watch.output = '';
+    watch.press('c');
+    await watch.waitFor(/C  clear off .*\n─+\n\[MATCH\] Got: 10,20 /);
+    watch.output = '';
     write('part1.js', 'export default input => input; ');
-    await waitFor(/── .+ ──\n\[MATCH\] Got: 10,20 /);
-    assert.doesNotMatch(output, /AoC 2026/);
-    output = '';
-    child.stdin.write('s');
-    await waitFor(/S  input input\.txt .*C  clear off [\s\S]*Day 07 \| input\.txt \| Part 1: real /);
+    await watch.waitFor(/── .+ ──\n\[MATCH\] Got: 10,20 /);
+    assert.doesNotMatch(watch.output, /AoC 2026/);
+    watch.output = '';
+    watch.press('s');
+    await watch.waitFor(/S  input input\.txt .*C  clear off [\s\S]*Day 07 \| input\.txt \| Part 1: real /);
   } finally {
-    child.kill();
-    await exited;
+    await watch.stop();
   }
 
   assert.deepEqual(JSON.parse(readFileSync(join(cwd, '.aoc-settings.json'), 'utf8')), { input: 'real', clear: false });
   assert.match(run('1'), /^Day 07 \| input\.txt \| Part 1: real /);
+});
+
+test('K kills a solution that is still running', async t => {
+  const { write, cwd, env } = workspace(t);
+  write('part1.js', 'export default () => { while (true); };');
+  const watch = watcher(cwd, env, '1', '-sw');
+  try {
+    await watch.waitFor(/AoC 2026/);
+    watch.press('k');
+    await watch.waitFor(/\[KILLED\] Day 07 part 1 after \d+\.\ds/);
+  } finally {
+    await watch.stop();
+  }
 });
