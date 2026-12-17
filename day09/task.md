@@ -1,10 +1,9 @@
-# [Day 9](https://adventofcode.com/2026/day/9) - Repair a circuit board
+# [Day 9](https://adventofcode.com/2026/day/9) - Calculate circuit board print time
 
 ## Part 1
 
-Each `.` is an unknown trace. A trace connects to exactly two neighbors,
-and both ends of each connection must agree. A connection cannot leave the
-board or enter a `#`. Determine as many trace shapes as the rules force.
+Each `.` hides a trace. A trace must connect to exactly two neighbors that
+connect back, never to `#` or off the board. Fill in only the shapes these rules force.
 
 | Trace | Directions | Base time |
 | --- | --- | ---: |
@@ -15,11 +14,13 @@ board or enter a `#`. Determine as many trace shapes as the rules force.
 | `L` | up, right | 11 |
 | `J` | up, left | 13 |
 
-For each given or deduced trace, multiply its base time by
-`1 + row + 1000 * column` using zero-based coordinates. Sum these times
-in microseconds. Skip obstructions and unresolved cells.
+Sum `base time * (1 + row + 1000 * column)` in microseconds for all given
+and deduced traces. The top-left cell is row 0, column 0.
 
-**Sample answer:** `290521`
+### [Sample input](https://adventofcode.com/2026/day/9)
+
+**Sample answer:** `290521` microseconds. For example, the top-left cell must
+be `F` because it can only connect right and down.
 
 ## Part 2
 

@@ -1,45 +1,47 @@
 # Advent of Code 2026
 
-[12 days](https://adventofcode.com/2026), plain JavaScript, Node.js 22 or newer. No installs or build step.
+Solve [all 12 days](https://adventofcode.com/2026) in JavaScript with Node.js 22 or newer. No dependencies or build step.
 
-## Start solving
+## Start with a sample
 
-1. Open [aoc-2026.code-workspace](./aoc-2026.code-workspace) in VS Code. Markdown files open in preview. To edit one, right-click its tab and choose **Reopen Editor With... > Text Editor**.
-2. Set up downloads below, or paste your [Day 1 input](https://adventofcode.com/2026/day/1/input) into `day01/input.txt`.
-3. Press **Ctrl+Shift+B** once, or run `npm start` in this folder.
-4. Edit [part1.js](./day01/part1.js) or [part2.js](./day01/part2.js) and return your answer. The link at the top opens the puzzle.
+1. Open [the workspace](./aoc-2026.code-workspace) in VS Code and read [Day 2](./day02/task.md).
+2. Copy [the five-letter example program](https://adventofcode.com/2026/day/2) into `day02/sample.txt`. Its expected answer is `16`.
+3. Run `node run 2 1 -sw` and edit [part1.js](./day02/part1.js). Return your answer and save to rerun. Press **S** in the terminal to switch inputs or **Ctrl+C** to stop.
 
-Save a solution to run just that part. Save the active input to run both. **Press S in the watch terminal** to switch between sample and real input and immediately repeat the last run. **Ctrl+C** stops the watcher.
+Each solution gets `input` (text) and `lines` (a fresh array). The runner normalizes line endings and removes one final newline, preserving spaces and blank lines. Returning `undefined` prints nothing; `0` counts.
 
-Each function gets `input` as a string and `lines` as a fresh array. The runner converts line endings to `\n` and removes one final newline. It keeps spaces and blank lines. A function that returns `undefined` prints no result. A returned `0` still counts.
+## Tasks and sample inputs
 
-## Sample checks
-
-Each day includes `task.md` and `sample_result.txt`. Sample inputs stay local. After cloning, open the puzzle link in `task.md` and paste the matching example into `sample.txt` in that day's folder.
-
-Line 1 of `sample_result.txt` holds the Part 1 answer. Replace `TODO` on line 2 with the Part 2 answer when you know it. Saving the results file in sample mode reruns the check.
-
-Sample output starts with a green `[MATCH]` or a red `[MISMATCH]`, then shows your answer and the expected answer. A missing line, blank line, or `TODO` shows a yellow `[UNCHECKED]`. Real inputs are not compared.
-
-## Automatic inputs
-
-Sign in to [Advent of Code](https://adventofcode.com/2026/auth/login). If you don't have a local `.env` file, copy [.env.example](./.env.example) to `.env` beside `run.js`. Set `AOC_SESSION` there or in your environment, without the `session=` prefix. An environment variable takes priority. Restart the watcher after changing it.
-
-Keep the value private. Git ignores `.env` and personal `input.txt` files. Leave `sample.txt` out of public commits as well, in line with [Advent of Code's sharing guidelines](https://adventofcode.com/2026/about#faq_copying).
-
-On startup, the watcher checks released days (05:00 UTC) and downloads only missing or zero-byte inputs. It starts watching immediately and [spaces requests](https://www.reddit.com/r/adventofcode/wiki/faqs/automation/) three minutes apart. To get a specific day first, start with `node run 7 -w` instead of `npm start`.
-
-If a download fails, local runs keep working. Restart to resume. Single runs and watchers started with `-s` never download anything. Pressing **S** only switches local files.
-
-## Commands
-
-| Command | Action |
+| Days 1-6 | Days 7-12 |
 | --- | --- |
-| `node run 3` | Run both parts of Day 3 once. |
-| `node run 3 2` | Run only Part 2. |
-| `node run 3 -w` | Run Day 3 now and watch that day. |
-| `node run 3 1 -sw` | Watch Part 1 with `day03/sample.txt`. |
-| `node run -sw` | Watch all days using their sample files. |
+| [01. Multiply the most frequent IDs](./day01/task.md) | [07. Locate SHOVEL](./day07/task.md) |
+| [02. Measure waypoint travel](./day02/task.md) | [08. Extract a password](./day08/task.md) |
+| [03. Count squares](./day03/task.md) | [09. Repair circuit traces](./day09/task.md) |
+| [04. Find repeating barcodes](./day04/task.md) | [10. Move robots to shelters](./day10/task.md) |
+| [05. Sum reachable numbers](./day05/task.md) | [11. Run an accumulator](./day11/task.md) |
+| [06. Find the center light](./day06/task.md) | [12. Cross an expanded map](./day12/task.md) |
+
+Each task's **Sample input** link opens the puzzle page. Copy the example that matches the listed answer into `sample.txt`, preserving blank lines. In `sample_result.txt`, line 1 is the Part 1 answer. Replace `TODO` on line 2 when you know the Part 2 answer.
+
+Sample checks show green `[MATCH]`, red `[MISMATCH]`, or yellow `[UNCHECKED]` for a missing, blank, or `TODO` answer. Real inputs are timed but not checked.
+
+## Run and debug
+
+| Command or shortcut | Action |
+| --- | --- |
+| `node run 7` / `node run 7 2` | Run Day 7 once, both parts or only Part 2. |
+| `node run 7 -w` | Run and watch Day 7. Add `-s` for its sample. |
+| `node run -sw` | Watch all days with samples, offline. |
+| `npm start` or **Ctrl+Shift+B** | Watch all days with real inputs. |
+| **F5** / **Ctrl+F5** | Debug or run both parts of the active file's day. |
 | `npm test` | Check the runner and downloader offline. |
 
-With a file in a day folder active, use **F5** to debug both parts or **Ctrl+F5** to run once without debugging.
+Saving a solution reruns that part. Saving the active input or sample results reruns the selected parts. To edit a Markdown preview, right-click its tab and choose **Reopen Editor With... > Text Editor**.
+
+## Personal inputs
+
+Paste your input into the day's `input.txt`. For automatic downloads, [sign in](https://adventofcode.com/2026/auth/login), copy [.env.example](./.env.example) to `.env` if needed, and set `AOC_SESSION` without the `session=` prefix. An environment variable takes priority.
+
+Starting a watcher without `-s` downloads missing or empty inputs for released days (05:00 UTC), selected day first, [three minutes apart](https://www.reddit.com/r/adventofcode/wiki/faqs/automation/). Restart to resume after a failure. Single runs and **S** never start downloads.
+
+Git ignores `.env` and `input.txt`. Keep copied examples out of public commits, including those in Markdown. See [AoC's sharing guidelines](https://adventofcode.com/2026/about#faq_copying).

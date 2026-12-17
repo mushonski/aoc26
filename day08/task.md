@@ -1,15 +1,17 @@
-# [Day 8](https://adventofcode.com/2026/day/8) - Extend a string
+# [Day 8](https://adventofcode.com/2026/day/8) - Extract a password
 
 ## Part 1
 
-Start with the seed. At step `n`, copy `n` letters starting at position `n`
-in the current string. Reverse the copy and append it to the string.
-Steps and positions both start at 1.
+Start with `Seed`. At step `n`, copy `n` letters from the current string
+starting at position `n`. Reverse the copy and append it. Both steps and
+positions start at 1.
 
-Once the string is long enough, return `Password length` letters beginning
-at `Password start` (also 1-based).
+Repeat until the requested range exists. Return `Password length` letters
+beginning at `Password start`.
 
-**Sample answer:** `dceacbed`
+### [Sample input](https://adventofcode.com/2026/day/8)
+
+**Sample answer:** `dceacbed`, the letters at positions 60 through 67.
 
 ## Part 2
 

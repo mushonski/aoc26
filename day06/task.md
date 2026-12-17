@@ -1,14 +1,16 @@
-# [Day 6](https://adventofcode.com/2026/day/6) - Center of a grid
+# [Day 6](https://adventofcode.com/2026/day/6) - Find the center light
 
 ## Part 1
 
-The IDs form a square grid. Every pair of horizontal or vertical neighbors
-is connected. There are no diagonal connections.
+Lights form a square grid. Each light connects to all its horizontal and
+vertical neighbors, never diagonally. Return the ID of the center light.
 
-`A-B,C` lists two undirected edges, A to B and A to C. Combine all lines
-to find the ID at the exact center of the grid.
+`A-B,C` connects A to B and A to C, not B to C. Wires work both ways,
+so a light's connections can appear on several lines.
 
-**Sample answer:** `6`
+### [Sample input](https://adventofcode.com/2026/day/6)
+
+**Sample answer:** `6`. Its neighbors are `1`, `5`, `8`, and `9`.
 
 ## Part 2
 

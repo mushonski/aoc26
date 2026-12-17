@@ -2,11 +2,13 @@
 
 ## Part 1
 
-Count every axis-aligned square with a `#` at all four corners. The side length
-must be positive. Other cells on the edges or inside the square do not matter.
-Count overlapping squares and squares of different sizes separately.
+In the grid, `#` marks a tree and `.` marks empty ground. Count squares of
+any positive size with a tree at each corner and sides parallel to the grid.
+Squares may overlap. Cells between the corners do not matter.
 
-**Sample answer:** `5` (four small squares and one large square)
+### [Sample input](https://adventofcode.com/2026/day/3)
+
+**Sample answer:** `5`. Four squares have side length 2 and one has side length 4.
 
 ## Part 2
 

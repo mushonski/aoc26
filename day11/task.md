@@ -2,14 +2,15 @@
 
 ## Part 1
 
-Set `acc` to `2026` and process the lines in order. Each instruction either
-adds a signed integer `X` to `acc` or replaces `acc` with `X - acc`.
+Start with `acc = 2026`. In order, each line sets `acc` to either `acc + X`
+or `X - acc`, where `X` is a signed integer.
 
-If a line ends with `if acc < Y` or `if acc > Y`, test the current value
-before changing it. Skip the operation if the strict comparison is false.
-Return the final value of `acc`.
+Check any `if acc < Y` or `if acc > Y` **before** the update. Equality fails
+both tests. Skip failed instructions and return the final `acc`.
 
-**Sample answer:** `3545`
+### [Sample input](https://adventofcode.com/2026/day/11)
+
+**Sample answer:** `3545`. The first line is skipped because `2026` is not less than `460`.
 
 ## Part 2
 

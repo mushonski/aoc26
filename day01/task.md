@@ -1,11 +1,13 @@
-# [Day 1](https://adventofcode.com/2026/day/1) - Frequent IDs
+# [Day 1](https://adventofcode.com/2026/day/1) - Multiply the three most frequent IDs
 
 ## Part 1
 
-Each line contains one numeric ID. Find the three distinct IDs that occur most often.
-Return the product of the IDs themselves, not their counts.
+Each line is a numeric ID. Count how often each ID appears, then multiply the
+three most frequent **distinct IDs**, not their counts.
 
-**Sample answer:** `186276`
+### [Sample input](https://adventofcode.com/2026/day/1)
+
+**Sample answer:** `186276`. The three most frequent IDs are `57`, `43`, and `76`.
 
 ## Part 2
 

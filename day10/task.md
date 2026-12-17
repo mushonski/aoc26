@@ -2,15 +2,16 @@
 
 ## Part 1
 
-Blank lines separate independent maps. Each `@` starts on a path.
-One instruction moves one robot one cell up, down, left, or right.
-Robots can cross paths (`.`) and shelters (`S`), but not crystals (`#`).
-Two robots cannot occupy the same cell at the same time.
+Blank lines separate maps. Each `@` starts on a path. One move takes one
+robot up, down, left, or right by one cell. It may enter an unoccupied
+path (`.`) or shelter (`S`), never a crystal (`#`).
 
-For each map, find the minimum total moves needed to have all robots on
-different shelters at once. Multiply the minima across maps.
+Find the fewest moves per map to put all robots in separate shelters at once.
+Multiply those counts across maps.
 
-**Sample answer:** `48384` (map minima `28, 36, 48`)
+### [Sample input](https://adventofcode.com/2026/day/10)
+
+**Sample answer:** `48384`. The three maps require `28`, `36`, and `48` moves.
 
 ## Part 2
 
