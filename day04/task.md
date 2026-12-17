@@ -41,6 +41,15 @@ instructions work even though the barcode length is not divisible by three.
 
 ### [AoC sample input](https://adventofcode.com/2026/day/4)
 
+```text
+rgbrgbrgbr
+?rv
+o??v???y
+??bg?v??
+??b?????
+???
+```
+
 **Sample answer:** `16` (`3 + 2 + 5 + 4 + 1 + 1`). For example, `vr` produces `vrv`, which matches `?rv`.
 
 ## Part 2

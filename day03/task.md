@@ -32,6 +32,14 @@ form a rectangle two steps wide but only one step tall, so it does not count.
 
 ### [AoC sample input](https://adventofcode.com/2026/day/3)
 
+```text
+#.#.#
+.....
+#.#.#
+.....
+#.#.#
+```
+
 **Sample answer:** `5`. Four squares have side length 2 and one has side length 4.
 
 ## Part 2

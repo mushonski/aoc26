@@ -57,6 +57,15 @@ The bottom-left cell must be `L` and the bottom-right must be `J`.
 
 ### [AoC sample input](https://adventofcode.com/2026/day/9)
 
+```text
+...#..
+......
+F...F.
+L..7..
+......
+...#..
+```
+
 **Sample answer:** `290521` microseconds. For example, the top-left cell must
 be `F` because it can only connect right and down.
 

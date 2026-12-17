@@ -48,6 +48,10 @@ brro
 
 ### [AoC sample input](https://adventofcode.com/2026/day/2)
 
+```text
+obbvb
+```
+
 **Sample answer:** `16`. The robot stops at positions `1, 4, 10, 11, 16`.
 The second blue is six steps past the first. From violet at 11, the robot
 cannot go back to blue at 10, so it travels five steps to blue at 16.

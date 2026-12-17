@@ -43,6 +43,10 @@ unchanged and does not add another copy of it to the sum.
 
 ### [AoC sample input](https://adventofcode.com/2026/day/5)
 
+```text
+[9] [*9] [/2] [1->9] [oct] [bksp]
+```
+
 **Sample answer:** `4268`, the sum of 22 distinct values.
 
 ## Part 2

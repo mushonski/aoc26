@@ -49,6 +49,16 @@ Turning the grid around does not change the center.
 
 ### [AoC sample input](https://adventofcode.com/2026/day/6)
 
+```text
+7-8
+6-9,8
+1-4,6
+5-7,6,2
+9-2,4
+3-1
+8-3
+```
+
 **Sample answer:** `6`. Its neighbors are `1`, `5`, `8`, and `9`.
 
 ## Part 2

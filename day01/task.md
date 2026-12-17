@@ -37,6 +37,30 @@ does not affect its rank, and the counts are not the numbers to multiply.
 
 ### [AoC sample input](https://adventofcode.com/2026/day/1)
 
+```text
+57
+57
+55
+57
+76
+78
+57
+45
+43
+78
+43
+76
+43
+78
+57
+45
+57
+76
+43
+43
+76
+```
+
 **Sample answer:** `186276`. IDs `57`, `43`, and `76` occur six, five, and
 four times respectively. Their product is `57 * 43 * 76`.
 

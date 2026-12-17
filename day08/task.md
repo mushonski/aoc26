@@ -41,6 +41,12 @@ at position 11. After step four, read positions 7 through 11 inclusive.
 
 ### [AoC sample input](https://adventofcode.com/2026/day/8)
 
+```text
+Seed: abcde
+Password start: 60
+Password length: 8
+```
+
 **Sample answer:** `dceacbed`, the letters at positions 60 through 67.
 
 ## Part 2

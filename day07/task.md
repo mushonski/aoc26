@@ -38,6 +38,17 @@ CAMP is at 18,4
 
 ### [AoC sample input](https://adventofcode.com/2026/day/7)
 
+```text
+A is at 10606,13707
+B is +17,-161 from A
+C is -91,+60 from D
+E is at 10379,13888
+G is +0,-0 from H
+SHOVEL is between F and C
+F is at 9960,13817
+D is between E and B
+```
+
 **Sample answer:** `10185,13797`. This is the midpoint of `F` (`9960,13817`)
 and `C` (`10410,13777`). The missing point `H` does not affect `SHOVEL`.
 
