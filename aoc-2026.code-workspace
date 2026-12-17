@@ -1,0 +1,39 @@
+{
+  "folders": [
+    { "name": "aoc-2026", "path": "." }
+  ],
+  "settings": {
+    "workbench.editorAssociations": {
+      "*.md": "vscode.markdown.preview.editor"
+    }
+  },
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "AoC: Watch all days",
+        "type": "process",
+        "command": "node",
+        "args": ["run.js", "--watch"],
+        "options": { "cwd": "${workspaceFolder:aoc-2026}" },
+        "group": { "kind": "build", "isDefault": true },
+        "isBackground": true,
+        "problemMatcher": [],
+        "presentation": { "panel": "dedicated", "focus": false }
+      }
+    ]
+  },
+  "launch": {
+    "version": "0.2.0",
+    "configurations": [
+      {
+        "name": "AoC: Run active day",
+        "type": "node",
+        "request": "launch",
+        "program": "${workspaceFolder:aoc-2026}${pathSeparator}run.js",
+        "args": ["${fileDirnameBasename}"],
+        "console": "integratedTerminal"
+      }
+    ]
+  }
+}

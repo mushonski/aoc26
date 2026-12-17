@@ -1,0 +1,9 @@
+{
+  "name": "aoc-2026",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node run.js --watch",
+    "test": "node --test"
+  }
+}
