@@ -1,4 +1,4 @@
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync, watch, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { format, parseArgs, stripVTControlCharacters, styleText } from 'node:util';
@@ -22,6 +22,7 @@ const labels = watchRun?.labels ?? {
   mismatch: styleText('red', '[MISMATCH]'),
   unchecked: styleText('yellow', '[UNCHECKED]'),
   empty: styleText('magenta', '[CRICKETS]'),
+  error: styleText('red', '[ERROR]'),
 };
 const settingsFile = join(import.meta.dirname, '.aoc-settings.json');
 const settings = loadSettings();
@@ -202,6 +203,21 @@ function readDayFile(id, name) {
   return existsSync(path) ? readFileSync(path, 'utf8').replace(/\r\n?/g, '\n').replace(/\n$/, '') : '';
 }
 
+function solutionError(source, error) {
+  if (!(error instanceof Error)) return `${format(error)} (${source})`;
+  const frame = error.stack?.split('\n').find(line => line.includes(`/${source}:`));
+  if (frame) return `${error}\n${frame}`;
+
+  // A caught import syntax error loses its location. Ask Node for the source and caret only on failure.
+  if (error instanceof SyntaxError) {
+    const check = spawnSync(process.execPath, ['--check', join(import.meta.dirname, source)], { encoding: 'utf8' });
+    if (check.error) return `${error} (${source})\nSyntax check failed: ${check.error.message}`;
+    const context = check.stderr.split(/\r?\n/, 3);
+    if (/:\d+$/.test(context[0])) return `${error}\n${context.join('\n').trimEnd()}`;
+  }
+  return `${error} (${source})`;
+}
+
 async function runDay(id) {
   const file = inputFile();
   const input = readDayFile(id, file);
@@ -218,17 +234,27 @@ async function runDay(id) {
   }
   const results = useSample ? readDayFile(id, 'sample_result.txt').split('\n') : [];
   for (const n of part ? [part] : ['1', '2']) {
-    const { default: solve } = await import(`./day${id}/part${n}.js`);
-    const start = performance.now();
-    const answer = await solve(input, input.split('\n'));
-    const ms = (performance.now() - start).toFixed(3);
     const label = `Day ${id} | ${file} | Part ${n}`;
-    if (answer === undefined) {
+    const source = `day${id}/part${n}.js`;
+    let actual;
+    let ms;
+    try {
+      const { default: solve } = await import(`./${source}`);
+      const start = performance.now();
+      const answer = await solve(input, input.split('\n'));
+      ms = (performance.now() - start).toFixed(3);
+      if (answer !== undefined) actual = String(answer);
+    } catch (error) {
+      console.error(`${labels.error} ${label} | ${solutionError(source, error)}`);
+      process.exitCode = 1;
+      continue;
+    }
+
+    if (actual === undefined) {
       report(`${labels.empty} 🦗 Nothing returned yet... | ${label} (${ms} ms)`);
       continue;
     }
 
-    const actual = String(answer);
     if (!useSample) {
       report(`${label}: ${actual} (${ms} ms)`);
       continue;

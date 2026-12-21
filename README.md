@@ -42,6 +42,8 @@ Runs use the sample until you press **S** in a watcher to switch to your real in
 
 Press **L** to turn solution console logs on or off and rerun the last solution. Logs start on. Answers, timings, warnings, and errors stay visible. All three settings are saved in `.aoc-settings.json`, but only input and clearing apply to single runs.
 
+If a solution fails to load or run, `[ERROR]` shows the day, part, and error location when available. The other part still runs if selected. A single run exits with code 1 after a failure. Watch mode stays active and retries when you save the fix.
+
 Saving a solution reruns that part. A watcher runs each solution in a separate process and stops the old run when you save again. If a run takes longer than 0.3 seconds, a status line shows how long it has been running. Press **K** to kill all running solutions. Saving the active input or sample results reruns the selected parts. To edit a Markdown preview, right-click its tab and choose **Reopen Editor With... > Text Editor**.
 
 ## Personal inputs
