@@ -8,7 +8,7 @@ Solve [all 12 days](https://adventofcode.com/2026) in JavaScript with Node.js 22
 2. The [Day 2 sample](./day02/sample.txt) is ready to run: `brro` should give [13](./day02/sample_result.txt). No sign-in or download is needed.
 3. Run `node run 2 1 -sw` and edit [part1.js](./day02/part1.js). Return your answer and save to rerun. Press **S** in the terminal to switch inputs, **C** to turn screen clearing on or off, **K** to kill a slow run, or **Ctrl+C** to stop.
 
-Each solution gets `input` (text) and `lines` (a fresh array). The runner normalizes line endings and removes one final newline, preserving spaces and blank lines. Returning `undefined` prints a magenta `[CRICKETS]` line; `0` counts as an answer.
+Both parts use `export default function main(input, lines)`, so you can copy Part 1 into Part 2 without renaming the function. The runner passes `input` as text and `lines` as a fresh array. It normalizes line endings and removes one final newline, preserving spaces and blank lines. Returning `undefined` prints a magenta `[CRICKETS]` line; `0` counts as an answer.
 
 ## Tasks and sample inputs
 

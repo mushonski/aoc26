@@ -1,7 +1,2 @@
-/**
- * https://adventofcode.com/2026/day/10#part2
- * @param {string} input
- * @param {string[]} lines
- */
-export default function part2(input, lines) {
+export default function main(input, lines) {
 }
