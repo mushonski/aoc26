@@ -9,6 +9,11 @@ const colorMap = {
 
 const colors = Object.keys(colorMap);
 
+/**
+ * https://adventofcode.com/2026/day/2
+ * @param {string} input
+ * @param {string[]} lines
+ */
 export default function main(input, lines) {
   let position = 0;
   for (const step of input) {

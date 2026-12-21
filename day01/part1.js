@@ -1,3 +1,8 @@
+/**
+ * https://adventofcode.com/2026/day/1
+ * @param {string} input
+ * @param {string[]} lines
+ */
 export default function main(input, lines) {
   const occurences = lines.reduce((m, line) => {
     m[line] = m[line] ? m[line] + 1 : 1;

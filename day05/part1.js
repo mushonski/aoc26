@@ -1,2 +1,7 @@
+/**
+ * https://adventofcode.com/2026/day/5
+ * @param {string} input
+ * @param {string[]} lines
+ */
 export default function main(input, lines) {
 }
