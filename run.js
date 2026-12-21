@@ -16,8 +16,8 @@ const [dayArg, part, ...extra] = positionals;
 const days = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0'));
 const day = dayArg?.replace(/^day/, '').padStart(2, '0');
 // Watch runs happen in a child process that writes to a pipe, so choose colors in the terminal process.
-const childLabels = process.env.AOC_RUN_LABELS;
-const labels = childLabels ? JSON.parse(childLabels) : {
+const watchRun = process.env.AOC_WATCH_RUN && JSON.parse(process.env.AOC_WATCH_RUN);
+const labels = watchRun?.labels ?? {
   match: styleText('green', '[MATCH]'),
   mismatch: styleText('red', '[MISMATCH]'),
   unchecked: styleText('yellow', '[UNCHECKED]'),
@@ -27,6 +27,7 @@ const settingsFile = join(import.meta.dirname, '.aoc-settings.json');
 const settings = loadSettings();
 let useSample = values.sample || (!values.real && settings.input !== 'real');
 let clearScreen = settings.clear ?? true;
+let showLogs = settings.logs ?? true;
 let rerunLast;
 let downloading = false;
 // Everything shown below the watch header, so a toggle can redraw the screen.
@@ -46,7 +47,7 @@ function loadSettings() {
 }
 
 function saveSettings() {
-  const saved = { input: useSample ? 'sample' : 'real', clear: clearScreen };
+  const saved = { input: useSample ? 'sample' : 'real', clear: clearScreen, logs: showLogs };
   writeFileSync(settingsFile, `${JSON.stringify(saved, null, 2)}\n`);
 }
 
@@ -57,14 +58,19 @@ function inputFile() {
 function header() {
   const key = name => styleText('inverse', ` ${name} `);
   const value = (text, color) => styleText('bold', styleText(color, text));
+  const toggle = on => on ? value('on', 'green') : value('off', 'red');
   const bar = styleText('dim', '│');
-  const line = [
+  const sections = [
     `${styleText('yellow', '★')} ${styleText('bold', 'AoC 2026')} ${styleText('dim', '·')} ${day ? `day ${Number(day)}` : 'all days'}`,
     `${key('S')} input ${value(inputFile(), useSample ? 'yellow' : 'green')}`,
-    `${key('C')} clear ${clearScreen ? value('on', 'green') : value('off', 'red')}`,
+    `${key('C')} clear ${toggle(clearScreen)}`,
+    `${key('L')} logs ${toggle(showLogs)}`,
     `${key('Ctrl+C')} quit`,
-  ].join(`  ${bar}  `);
-  const width = Math.min(stripVTControlCharacters(line).length, process.stdout.columns || Infinity);
+  ];
+  const columns = process.stdout.columns || Infinity;
+  let line = sections.join(`  ${bar}  `);
+  if (stripVTControlCharacters(line).length > columns) line = sections.join('');
+  const width = Math.min(stripVTControlCharacters(line).length, columns);
   return `${line}\n${styleText('dim', '─'.repeat(width))}\n`;
 }
 
@@ -171,12 +177,13 @@ if (values.watch) {
         job.killed = true;
         job.child.kill();
       }
-    } else if (pressed === 's') {
-      useSample = !useSample;
+    } else if (pressed === 's' || pressed === 'l') {
+      if (pressed === 's') useSample = !useSample;
+      else showLogs = !showLogs;
       saveSettings();
       if (!rerunLast || !clearScreen) redraw();
       rerunLast?.();
-      startDownloads();
+      if (pressed === 's') startDownloads();
     } else if (pressed === 'c') {
       clearScreen = !clearScreen;
       saveSettings();
@@ -186,7 +193,7 @@ if (values.watch) {
   startDownloads();
 } else {
   // Watch runs write to a pipe; the watcher clears the terminal for them.
-  if (!childLabels && clearScreen) console.clear();
+  if (!watchRun && clearScreen) console.clear();
   await runDay(day);
 }
 
@@ -204,6 +211,11 @@ async function runDay(id) {
     return;
   }
 
+  // Keep the runner's output and stderr visible when muting solution logs, including during import.
+  const report = console.log;
+  if (watchRun?.logs === false) {
+    for (const method of ['log', 'info', 'debug', 'dir', 'table']) console[method] = () => {};
+  }
   const results = useSample ? readDayFile(id, 'sample_result.txt').split('\n') : [];
   for (const n of part ? [part] : ['1', '2']) {
     const { default: solve } = await import(`./day${id}/part${n}.js`);
@@ -212,13 +224,13 @@ async function runDay(id) {
     const ms = (performance.now() - start).toFixed(3);
     const label = `Day ${id} | ${file} | Part ${n}`;
     if (answer === undefined) {
-      console.log(`${labels.empty} 🦗 Nothing returned yet... | ${label} (${ms} ms)`);
+      report(`${labels.empty} 🦗 Nothing returned yet... | ${label} (${ms} ms)`);
       continue;
     }
 
     const actual = String(answer);
     if (!useSample) {
-      console.log(`${label}: ${actual} (${ms} ms)`);
+      report(`${label}: ${actual} (${ms} ms)`);
       continue;
     }
 
@@ -226,7 +238,7 @@ async function runDay(id) {
     const expected = line === 'TODO' ? undefined : line;
     let status = labels.unchecked;
     if (expected) status = actual === expected ? labels.match : labels.mismatch;
-    console.log(`${status} Got: ${actual} | Expected: ${expected || 'not set'} | ${label} (${ms} ms)`);
+    report(`${status} Got: ${actual} | Expected: ${expected || 'not set'} | ${label} (${ms} ms)`);
   }
 }
 
@@ -255,7 +267,7 @@ function watchDay(id) {
     startRun();
     const argv = [id, ...(selectedPart ? [selectedPart] : []), useSample ? '--sample' : '--real'];
     const child = spawn(process.execPath, [import.meta.filename, ...argv], {
-      env: { ...process.env, AOC_SESSION: '', AOC_RUN_LABELS: JSON.stringify(labels) },
+      env: { ...process.env, AOC_SESSION: '', AOC_WATCH_RUN: JSON.stringify({ labels, logs: showLogs }) },
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     const current = { child, name: `Day ${id}${selectedPart ? ` part ${selectedPart}` : ''}`, start: performance.now() };
