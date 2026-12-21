@@ -40,7 +40,9 @@ function watcher(cwd, env, ...args) {
       await exited;
     },
   };
-  child.stdout.setEncoding('utf8').on('data', text => { watch.output += text; });
+  for (const stream of [child.stdout, child.stderr]) {
+    stream.setEncoding('utf8').on('data', text => { watch.output += text; });
+  }
   return watch;
 }
 
@@ -98,8 +100,45 @@ test('watch mode toggles input and clearing from one header and remembers both',
     await watch.stop();
   }
 
-  assert.deepEqual(JSON.parse(readFileSync(join(cwd, '.aoc-settings.json'), 'utf8')), { input: 'real', clear: false });
+  assert.deepEqual(JSON.parse(readFileSync(join(cwd, '.aoc-settings.json'), 'utf8')), { input: 'real', clear: false, logs: true });
   assert.match(run('1'), /^Day 07 \| input\.txt \| Part 1: real /);
+});
+
+test('L reruns with solution logs toggled and remembers the choice only for watchers', async t => {
+  const { write, run, cwd, env } = workspace(t);
+  const solution = `
+    console.log('loading part');
+    export default input => {
+      console.log('solving', input);
+      return input;
+    };
+  `;
+  write('part1.js', solution);
+  write('sample_result.txt', '10,20\n');
+  const watch = watcher(cwd, env, '1', '-sw');
+  try {
+    await watch.waitFor(/L  logs on .*\n─+\nloading part\nsolving 10,20\n\[MATCH\]/);
+    watch.output = '';
+    watch.press('l');
+    await watch.waitFor(/L  logs off .*\n─+\n\[MATCH\] Got: 10,20 /);
+    assert.doesNotMatch(watch.output, /loading part|solving/);
+  } finally {
+    await watch.stop();
+  }
+
+  assert.match(run('1'), /^loading part\nsolving 10,20\n\[MATCH\]/);
+  write('part1.js', `console.error('solution error');\n${solution}`);
+  const restarted = watcher(cwd, env, '1', '-sw');
+  try {
+    await restarted.waitFor(/L  logs off [\s\S]*\[MATCH\]/);
+    await restarted.waitFor(/solution error/);
+    assert.doesNotMatch(restarted.output, /loading part|solving/);
+    restarted.output = '';
+    restarted.press('L');
+    await restarted.waitFor(/L  logs on [\s\S]*solving 10,20[\s\S]*\[MATCH\]/);
+  } finally {
+    await restarted.stop();
+  }
 });
 
 test('K kills a solution that is still running', async t => {
