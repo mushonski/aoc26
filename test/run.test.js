@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync, spawn } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -76,6 +76,35 @@ test('an unfinished part shows magenta crickets in both modes without hiding the
   const [first, second] = run('-s').split(/\r?\n/);
   assert.match(first, crickets('sample.txt'));
   assert.match(second, /\[MATCH\].* Got: 10,20 \| Expected: 10,20 /);
+});
+
+test('a syntax error shows the source location and fails the run without skipping the other part', t => {
+  const { write, cwd, env } = workspace(t);
+  write('part1.js', 'export default () => {\n  const value = ;\n};');
+  write('part2.js', 'export default input => input;');
+  write('sample_result.txt', 'unused\n10,20\n');
+  const { status, stdout, stderr } = spawnSync(process.execPath, ['run.js', '7', '-s'], { cwd, env, encoding: 'utf8' });
+  assert.equal(status, 1);
+  assert.match(stderr, /\[ERROR\] Day 07 \| sample\.txt \| Part 1 \| SyntaxError:/);
+  assert.match(stderr, /part1\.js:2\b/);
+  assert.doesNotMatch(stderr, /node:internal|Node\.js v/);
+  assert.match(stdout, /\[MATCH\] Got: 10,20 .*Part 2/);
+});
+
+test('a watcher reports rejected solutions even with logs off and recovers on save', async t => {
+  const { write, cwd, env } = workspace(t);
+  writeFileSync(join(cwd, '.aoc-settings.json'), JSON.stringify({ logs: false }));
+  write('part1.js', 'export default async () => { throw new Error("bad input"); };');
+  const watch = watcher(cwd, env, '1', '-rw');
+  try {
+    await watch.waitFor(/\[ERROR\] Day 07 \| input\.txt \| Part 1 \| Error: bad input\s+at .*part1\.js:1:\d+/);
+    assert.doesNotMatch(watch.output, /node:internal|Node\.js v/);
+    watch.output = '';
+    write('part1.js', 'export default input => input;');
+    await watch.waitFor(/Day 07 \| input\.txt \| Part 1: real /);
+  } finally {
+    await watch.stop();
+  }
 });
 
 test('watch mode toggles input and clearing from one header and remembers both', async t => {
